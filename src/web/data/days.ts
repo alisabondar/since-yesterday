@@ -2,7 +2,7 @@ import type { PublishedScrub } from '../../shared/published.js';
 
 export interface DayReader { day(date: string): Promise<PublishedScrub | null> }
 
-export const DAY_CACHE_PREFIX = 'daily-diff:scrub:';
+export const DAY_CACHE_PREFIX = 'since-yesterday:scrub:';
 export const DAY_CACHE_MAX = 14;
 
 /** Published days never change: serve them from storage, fetch only on a miss, keep the newest DAY_CACHE_MAX dates. */

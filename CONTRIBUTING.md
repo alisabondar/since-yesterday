@@ -3,8 +3,8 @@
 ## Dev setup
 
 ```bash
-git clone <this repo> daily-diff
-cd daily-diff
+git clone <this repo> since-yesterday
+cd since-yesterday
 npm ci
 npm run dev        # server on http://127.0.0.1:4242 (tsx watch) + Vite on http://localhost:5173
 ```
@@ -24,7 +24,7 @@ npm run typecheck
 npm test
 ```
 
-Tests never touch the network or need an API key. They inject `fetchFn`, `FakeLlm`, `now` and a temp `DAILY_DIFF_HOME`, and `tests/setup.ts` keeps them from reading your real `.env`. Backend changes are test-first: write the failing test, see it fail, then implement.
+Tests never touch the network or need an API key. They inject `fetchFn`, `FakeLlm`, `now` and a temp `SINCE_YESTERDAY_HOME`, and `tests/setup.ts` keeps them from reading your real `.env`. Backend changes are test-first: write the failing test, see it fail, then implement.
 
 ## Adding a source pack
 

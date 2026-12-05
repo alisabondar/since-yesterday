@@ -38,7 +38,7 @@ import type { Llm } from '../src/llm/types.js';
 import type { StageCtx } from '../src/pipeline/context.js';
 
 export function testDb(): Db {
-  const db = openDb(_join(_mkdtemp(_join(_tmpdir(), 'dd-')), 'test.db'));
+  const db = openDb(_join(_mkdtemp(_join(_tmpdir(), 'sy-')), 'test.db'));
   runMigrations(db);
   return db;
 }

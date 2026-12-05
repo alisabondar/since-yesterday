@@ -7,12 +7,12 @@ import { createUserStore } from '../web/data/supabase-user.js';
 import { importLocal } from './import-local.js';
 import { createSupabaseScrubStore } from './supabase-store.js';
 
-/** `daily-diff import-local --email <email>`: copies ~/.daily-diff into Supabase once (step 41). Returns the exit code. */
+/** `since-yesterday import-local --email <email>`: copies ~/.since-yesterday into Supabase once (step 41). Returns the exit code. */
 export async function runImportCommand(email: string | undefined): Promise<number> {
   const url = envValue('SUPABASE_URL')?.value;
   const serviceKey = envValue('SUPABASE_SERVICE_ROLE_KEY')?.value;
   if (!email || !url || !serviceKey) {
-    console.error('Usage: SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… daily-diff import-local --email <the email on your GitHub account>');
+    console.error('Usage: SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… since-yesterday import-local --email <the email on your GitHub account>');
     return 1;
   }
   const redact = (m: string) => m.split(serviceKey).join('[redacted]');

@@ -42,7 +42,7 @@ export async function runScrub(opts: RunScrubOpts): Promise<string[]> {
 }
 
 async function scrub({ store, config, llmFactory, now, fetchFn, profile = '', includeReddit = false, retryDelaysMs, packs = loadPacks() }: RunScrubOpts): Promise<string[]> {
-  const db = openDb(join(mkdtempSync(join(tmpdir(), 'daily-diff-scrub-')), 'scrub.db'));
+  const db = openDb(join(mkdtempSync(join(tmpdir(), 'since-yesterday-scrub-')), 'scrub.db'));
   try {
     runMigrations(db);
     seedSources(db, packs);

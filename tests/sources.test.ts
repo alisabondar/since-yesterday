@@ -75,10 +75,10 @@ test('Reddit feed sets discussionUrl to the item link', async () => {
   });
 });
 
-test('every RSS request sends the daily-diff User-Agent, not only Reddit', async () => {
+test('every RSS request sends the since-yesterday User-Agent, not only Reddit', async () => {
   const f = fakeFetch({ 'https://src.dev/feed': fixture('feeds/blog-rss2.xml') });
   await fetchRss(source(), since, { fetchFn: f });
-  expect(new Headers(f.calls[0]!.init?.headers).get('User-Agent')).toMatch(/^daily-diff\//);
+  expect(new Headers(f.calls[0]!.init?.headers).get('User-Agent')).toMatch(/^since-yesterday\//);
 });
 
 test('a timeout rejects with a clear message', async () => {
@@ -125,7 +125,7 @@ test('redditComments fetches top comments with a User-Agent', async () => {
   const url = 'https://www.reddit.com/r/LocalLLaMA/comments/xyz/new_local_model/';
   const f = fakeFetch({ [`${url}.json?limit=20&sort=top`]: redditJson });
   expect(await redditComments(url, { fetchFn: f, version: '1.2.3' })).toBe('First!\n---\nSecond');
-  expect(new Headers(f.calls[0]!.init?.headers).get('User-Agent')).toBe('daily-diff/1.2.3');
+  expect(new Headers(f.calls[0]!.init?.headers).get('User-Agent')).toBe('since-yesterday/1.2.3');
 });
 
 test('redditComments returns null on a 403 and on a network error', async () => {

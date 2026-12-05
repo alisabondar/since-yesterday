@@ -1,9 +1,9 @@
-// Records the README demo by clicking through a running Daily Diff.
+// Records the README demo by clicking through a running Since Yesterday app.
 // With ffmpeg on PATH it writes docs/demo.mp4 (Retina, lossless frames, H.264); otherwise docs/demo.gif.
 // Playwright, gifenc and jpeg-js are NOT project dependencies. Install them in a scratch folder:
-//   mkdir -p /tmp/dd-demo && cd /tmp/dd-demo && npm init -y && npm i playwright gifenc jpeg-js && npx playwright install chromium
+//   mkdir -p /tmp/sy-demo && cd /tmp/sy-demo && npm init -y && npm i playwright gifenc jpeg-js && npx playwright install chromium
 // Then, with the app running (npm start):
-//   DEMO_DEPS=/tmp/dd-demo node scripts/record-demo.mjs [http://127.0.0.1:4242]
+//   DEMO_DEPS=/tmp/sy-demo node scripts/record-demo.mjs [http://127.0.0.1:4242]
 // GitHub only plays a video inline when it's uploaded: drag docs/demo.mp4 into the README editor on github.com.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -121,7 +121,7 @@ const duration = (i) => Math.max(MIN_FRAME_MS, (kept[i + 1]?.t ?? end) - kept[i]
 
 if (MP4) {
   // ffmpeg's concat demuxer plays each PNG for its real duration, resampled to a steady 60 fps.
-  const dir = mkdtempSync(join(tmpdir(), 'dd-demo-'));
+  const dir = mkdtempSync(join(tmpdir(), 'sy-demo-'));
   const list = kept.map((f, i) => {
     writeFileSync(join(dir, `${i}.png`), Buffer.from(f.data, 'base64'));
     return `file '${i}.png'\nduration ${duration(i).toFixed(4)}`;

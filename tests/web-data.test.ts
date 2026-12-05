@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { PublishedScrub } from '../src/shared/published.js';
 import { DAY_CACHE_MAX, DAY_CACHE_PREFIX, cachedDays, type DayReader } from '../src/web/data/days.js';
 import { createGate } from '../src/web/data/gate.js';
-import { DEFAULT_STATE, STORAGE_KEY, loadLocal, saveLocal, type LocalState } from '../src/web/data/local.js';
+import { DEFAULT_STATE, STORAGE_KEY, SYNCED_KEY, loadLocal, migrateLegacyKeys, saveLocal, type LocalState } from '../src/web/data/local.js';
 
 class MemStorage implements Storage {
   m = new Map<string, string>();
@@ -73,6 +73,51 @@ test('a saved state missing newer fields is filled from the defaults', () => {
   const s = new MemStorage();
   s.setItem(STORAGE_KEY, JSON.stringify({ onboarded: true, packs: ['eng'] }));
   expect(loadLocal(s)).toEqual({ ...DEFAULT_STATE, onboarded: true, packs: ['eng'] });
+});
+
+// ---------- keys from before the rename ----------
+
+test('the state and synced-user saved under daily-diff: keys move to the new keys once', () => {
+  const s = new MemStorage();
+  s.setItem('daily-diff:v2', JSON.stringify({ onboarded: true, packs: ['eng'] }));
+  s.setItem('daily-diff:synced-user', 'user-1');
+  migrateLegacyKeys(s);
+  expect(STORAGE_KEY).toBe('since-yesterday:v2');
+  expect(loadLocal(s)).toEqual({ ...DEFAULT_STATE, onboarded: true, packs: ['eng'] });
+  expect(s.getItem(SYNCED_KEY)).toBe('user-1');
+  expect([...s.m.keys()].sort()).toEqual([SYNCED_KEY, STORAGE_KEY].sort());
+  // running it again changes nothing
+  const before = new Map(s.m);
+  migrateLegacyKeys(s);
+  expect(s.m).toEqual(before);
+});
+
+test('an existing new key is never overwritten; the old key is still removed', () => {
+  const s = new MemStorage();
+  s.setItem(STORAGE_KEY, JSON.stringify({ onboarded: true, packs: ['new'] }));
+  s.setItem('daily-diff:v2', JSON.stringify({ onboarded: true, packs: ['old'] }));
+  migrateLegacyKeys(s);
+  expect(loadLocal(s).packs).toEqual(['new']);
+  expect(s.getItem('daily-diff:v2')).toBeNull();
+});
+
+test('old cached days and retired daily-diff: keys are dropped; other keys are left alone', () => {
+  const s = new MemStorage();
+  s.setItem('daily-diff:scrub:2026-12-01', '{}');
+  s.setItem('daily-diff:dismissed-failures', '[]');
+  s.setItem(`${DAY_CACHE_PREFIX}2026-12-02`, '{}');
+  s.setItem('sb-project-auth-token', 'session');
+  migrateLegacyKeys(s);
+  expect([...s.m.keys()].sort()).toEqual([`${DAY_CACHE_PREFIX}2026-12-02`, 'sb-project-auth-token'].sort());
+});
+
+test('the key migration tolerates null and full storage, keeping the old state for the next visit', () => {
+  expect(() => migrateLegacyKeys(null)).not.toThrow();
+  const s = new MemStorage();
+  s.setItem('daily-diff:v2', '{"onboarded":true}');
+  s.setItem = () => { throw new Error('quota'); };
+  expect(() => migrateLegacyKeys(s)).not.toThrow();
+  expect(s.getItem('daily-diff:v2')).toBe('{"onboarded":true}');
 });
 
 // ---------- day cache ----------

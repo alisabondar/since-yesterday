@@ -13,10 +13,10 @@ RUN npm run build && npm prune --omit=dev
 FROM node:22-slim
 WORKDIR /app
 ENV NODE_ENV=production \
-    DAILY_DIFF_HOME=/data \
+    SINCE_YESTERDAY_HOME=/data \
     # Only honored when /.dockerenv exists: a container can't port-map a loopback-bound server.
     # Publish it on the host's loopback only: docker run -p 127.0.0.1:4242:4242 ...
-    DAILY_DIFF_HOST=0.0.0.0
+    SINCE_YESTERDAY_HOST=0.0.0.0
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist

@@ -1,6 +1,6 @@
-# Daily Diff — Architecture & Design Decisions
+# Since Yesterday — Architecture & Design Decisions
 
-> A local-first daily AI & tech briefing. Run it with `npx daily-diff`, bring your own LLM key, read a 10-minute digest of what changed in tech since you last looked.
+> A local-first daily AI & tech briefing. Run it with `npx since-yesterday`, bring your own LLM key, read a 10-minute digest of what changed in tech since you last looked.
 
 Status: design agreed, pre-implementation. Every decision below includes its rationale so future changes can be judged against the original reasoning.
 
@@ -24,7 +24,7 @@ Plus: a permanent searchable archive, favorites with tags, and user-added custom
 | Accounts | **None in v1** — one install = one user | Accounts belong to a future hosted version |
 | First audience | The author, daily, before anyone else | Validates that Highlights really is a 10-minute read |
 | Curation | **LLM-curated** (not a plain aggregator) | Pros/cons, dedup across sources, and a coherent Highlights are impossible without it |
-| Distribution | **`npx daily-diff`** → local server; Dockerfile as a secondary option | Target audience already has Node; a desktop app is premature |
+| Distribution | **`npx since-yesterday`** → local server; Dockerfile as a secondary option | Target audience already has Node; a desktop app is premature |
 
 ## 3. Tech stack
 
@@ -38,7 +38,7 @@ Plus: a permanent searchable archive, favorites with tags, and user-added custom
 ### Repo layout
 
 ```
-daily-diff/
+since-yesterday/
   src/
     pipeline/      # 8 stages, each resumable
     server/        # Hono API + static web serving
@@ -56,7 +56,7 @@ Published to npm as one package under the MIT license.
 
 ## 4. Configuration, keys, and privacy
 
-- **Data directory:** `~/.daily-diff/` contains `daily-diff.db`, `config.json`, and `backups/`.
+- **Data directory:** `~/.since-yesterday/` contains `since-yesterday.db`, `config.json`, and `backups/`.
 - **API keys:** read from environment variables first (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, …). If none is found, the key entered during onboarding is saved to `config.json` with `chmod 600`. Keys are never displayed after entry and never sent anywhere except the chosen provider. OS keychain storage is deferred to v2.
 - **Models:** configurable provider plus a **fast model** (per-item work) and a **strong model** (final composition). Ollama users can run it for free.
 - **Network:** server binds to **`127.0.0.1` only**.
@@ -186,7 +186,7 @@ The first digest then builds on screen.
 ## 11. Versioning & upgrades
 
 - Semantic versioning on npm. Breaking schema changes ship only in major versions.
-- Drizzle migrations **run automatically on startup**, and **always back up the database** to `~/.daily-diff/backups/` first. This is required because `npx` updates users without their knowledge.
+- Drizzle migrations **run automatically on startup**, and **always back up the database** to `~/.since-yesterday/backups/` first. This is required because `npx` updates users without their knowledge.
 
 ## 12. Docs
 

@@ -4,7 +4,7 @@ import type { PublishedStory } from '../../shared/published.js';
 import { computeStreak, type Streak } from '../../streak.js';
 import { cachedDays } from './days.js';
 import { createGate } from './gate.js';
-import { loadLocal, saveLocal, type LocalFavorite, type LocalState } from './local.js';
+import { loadLocal, migrateLegacyKeys, saveLocal, type LocalFavorite, type LocalState } from './local.js';
 import { applyRead, streakDays, type ReadBody } from './reads.js';
 import { createBrowserClient, createReader, type Reader } from './supabase.js';
 
@@ -12,7 +12,7 @@ import { createBrowserClient, createReader, type Reader } from './supabase.js';
 export function browserStorage(): Storage | null {
   try {
     const s = window.localStorage;
-    s.getItem('daily-diff:probe');
+    s.getItem('since-yesterday:probe');
     return s;
   } catch {
     return null;
@@ -49,7 +49,11 @@ export function useStore(): Store {
 export type OnChange = (prev: LocalState, next: LocalState) => void;
 
 export function StoreProvider({ children, onChange }: { children: ReactNode; onChange?: OnChange }) {
-  const storage = useMemo(browserStorage, []);
+  const storage = useMemo(() => {
+    const s = browserStorage();
+    migrateLegacyKeys(s);
+    return s;
+  }, []);
   const [state, setState] = useState(() => loadLocal(storage));
   // Returning from GitHub sign-in (?code=…) counts as the explicit sign-in action, even before onboarding.
   const [signInRequested, setSignInRequested] = useState(() => new URLSearchParams(window.location.search).has('code'));

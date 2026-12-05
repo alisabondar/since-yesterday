@@ -19,11 +19,11 @@ const T0 = Date.parse('2026-10-28T20:00:00Z');
 process.env.TZ = 'UTC';
 beforeEach(() => {
   __resetLockForTests();
-  process.env.DAILY_DIFF_HOME = mkdtempSync(join(tmpdir(), 'dd-'));
+  process.env.SINCE_YESTERDAY_HOME = mkdtempSync(join(tmpdir(), 'sy-'));
   process.env.ANTHROPIC_API_KEY = 'sk-test-secret';
 });
 afterEach(() => {
-  delete process.env.DAILY_DIFF_HOME;
+  delete process.env.SINCE_YESTERDAY_HOME;
   delete process.env.ANTHROPIC_API_KEY;
 });
 

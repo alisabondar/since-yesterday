@@ -55,7 +55,7 @@ export function saveConfig(partial: Partial<Config>): Config {
 
 export type KeySource = 'env' | 'file' | 'none';
 
-/** A variable from the real env, else ./.env, else $DAILY_DIFF_HOME/.env. Files are re-read on every call. */
+/** A variable from the real env, else ./.env, else $SINCE_YESTERDAY_HOME/.env. Files are re-read on every call. */
 export function envValue(name: string): { value: string; source: 'env' } | { value: string; source: 'file'; file: string } | undefined {
   if (process.env[name]) return { value: process.env[name], source: 'env' };
   for (const file of [join(process.cwd(), '.env'), paths().env]) {

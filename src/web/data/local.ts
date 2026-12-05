@@ -22,7 +22,40 @@ export interface LocalState {
   reads: LocalRead[];
 }
 
-export const STORAGE_KEY = 'daily-diff:v2';
+export const STORAGE_KEY = 'since-yesterday:v2';
+/** The id of the user whose first sign-in merge ran on this device (see syncOnSignIn). */
+export const SYNCED_KEY = 'since-yesterday:synced-user';
+
+/** Before the rename to Since Yesterday every key started with `daily-diff:`. */
+const LEGACY_PREFIX = 'daily-diff:';
+const LEGACY_MOVES: [from: string, to: string][] = [['daily-diff:v2', STORAGE_KEY], ['daily-diff:synced-user', SYNCED_KEY]];
+
+/**
+ * One-time move from the old key names: the state and the synced-user marker are copied unless the new key is
+ * already set, then every `daily-diff:` key is removed. Cached days aren't copied; they are refetched on demand.
+ * Call it before loadLocal. A storage error stops it and leaves the remaining old keys for the next visit.
+ */
+export function migrateLegacyKeys(storage: Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'> | null): void {
+  if (!storage) return;
+  try {
+    const legacy: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const k = storage.key(i);
+      if (k?.startsWith(LEGACY_PREFIX)) legacy.push(k);
+    }
+    const kept = new Set(LEGACY_MOVES.map(([from]) => from));
+    // drop the old day cache first, so the copies below have room
+    for (const k of legacy) if (!kept.has(k)) storage.removeItem(k);
+    for (const [from, to] of LEGACY_MOVES) {
+      const value = storage.getItem(from);
+      if (value === null) continue;
+      if (storage.getItem(to) === null) storage.setItem(to, value);
+      storage.removeItem(from);
+    }
+  } catch {
+    // blocked or full storage: the app still runs on whatever loads
+  }
+}
 
 export const DEFAULT_STATE: LocalState = {
   onboarded: false, packs: [], disabledSources: [], topics: [], keywords: [], highlightsCap: 6, relevanceThreshold: 5,

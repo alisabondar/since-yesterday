@@ -5,12 +5,12 @@ import { runScrub } from './publish.js';
 import { alreadyPublished, isScrubHour } from './schedule.js';
 import { createSupabaseScrubStore } from './supabase-store.js';
 
-/** `daily-diff scrub [--scheduled]`: with --scheduled it runs only from 03:00 ET to the end of the ET day, and only if today isn't published yet. reads SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, LLM_* and SCRUB_* from the environment. Returns the exit code. */
+/** `since-yesterday scrub [--scheduled]`: with --scheduled it runs only from 03:00 ET to the end of the ET day, and only if today isn't published yet. reads SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, LLM_* and SCRUB_* from the environment. Returns the exit code. */
 export async function runScrubCommand(scheduled = false): Promise<number> {
   const url = envValue('SUPABASE_URL')?.value;
   const serviceKey = envValue('SUPABASE_SERVICE_ROLE_KEY')?.value;
   if (!url || !serviceKey) {
-    console.error('daily-diff scrub needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
+    console.error('since-yesterday scrub needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
     return 1;
   }
   const config = effectiveConfig(Config.parse({ onboarded: true }));

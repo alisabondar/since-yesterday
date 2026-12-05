@@ -10,7 +10,7 @@ import type { ScrubStore } from './store.js';
 export interface ImportCounts { scrubs: number; stories: number; favorites: number; tags: number; feedback: number; reads: number; skipped: number }
 
 /**
- * One-time import of a local ~/.daily-diff database (step 41): every finished digest is published (without Reddit
+ * One-time import of a local ~/.since-yesterday database (step 41): every finished digest is published (without Reddit
  * content), then favorites, tags, feedback and reading days are merged into the user's synced rows. Idempotent; never
  * writes to the local database. `skipped` counts favorites/feedback whose story was Reddit-only and so has no key.
  */

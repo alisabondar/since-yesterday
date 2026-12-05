@@ -1,4 +1,4 @@
-# Run your own Daily Diff (fork and deploy)
+# Run your own Since Yesterday (fork and deploy)
 
 The public site runs one neutral scrub for everyone. A fork runs its own: your sources, your LLM, and optionally ranking by a free-text profile. No code changes are needed; everything is configured with GitHub secrets and variables.
 

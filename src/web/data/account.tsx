@@ -1,10 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { SYNCED_KEY } from './local';
 import { browserStorage, useStore } from './store';
 import { createUserStore } from './supabase-user';
 import { syncOnSignIn, type UserStore } from './sync';
-
-const SYNCED_KEY = 'daily-diff:synced-user';
 
 export interface Account {
   user: { id: string; name: string } | null;

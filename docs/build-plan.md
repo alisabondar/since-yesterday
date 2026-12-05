@@ -1,6 +1,6 @@
-# Daily Diff — Build Plan
+# Since Yesterday — Build Plan
 
-This is the implementation contract for the coding agent. **`docs/daily-diff-architecture.md` explains *why*; this file specifies *exactly what* to build and in what order.** Where the two differ, this file wins. Any intentional difference is marked **[Δ]** with a reason.
+This is the implementation contract for the coding agent. **`docs/architecture.md` explains *why*; this file specifies *exactly what* to build and in what order.** Where the two differ, this file wins. Any intentional difference is marked **[Δ]** with a reason.
 
 ---
 
@@ -23,7 +23,7 @@ This is the implementation contract for the coding agent. **`docs/daily-diff-arc
    - Anything that touches the network takes an injected `fetchFn: typeof fetch` parameter, defaulting to global `fetch`. Tests pass fakes and never hit the network.
    - Anything that calls an LLM goes through the `Llm` interface (§B.5). Tests use `FakeLlm`.
    - Anything that needs "now" takes an injected `now: () => Date`.
-   - The data directory comes from `DAILY_DIFF_HOME` (default `~/.daily-diff`). Each test uses a fresh temp dir.
+   - The data directory comes from `SINCE_YESTERDAY_HOME` (default `~/.since-yesterday`). Each test uses a fresh temp dir.
 
 9. **Test-driven development for the backend.** This applies to every step marked **[TDD]**: steps 1–14, plus the `markdown.ts` parser in step 16. The rest of the UI (steps 15–21) and the packaging in step 22 rely on manual checks and are **not** TDD.
    1. **Stub.** Create the step's modules, exporting the signatures from the spec, with bodies that `throw new Error('not implemented')`. That way the tests compile and fail for the right reason. If a fixture or test helper is needed, write it now as well.
@@ -49,14 +49,14 @@ This is the implementation contract for the coding agent. **`docs/daily-diff-arc
 | "One composition pass" with the strong model | Call A (plus at most 1 retry) and Call B | The quick start has to be written from fetched docs, which requires a second call |
 | "Watch: 1–2 items" | `watch` holds 0–2 items | Some days have no relevant video |
 | Re-run any single stage | `scripts/rerun-stage.ts` (dev script, step 12), not a CLI flag | Prompt tuning is a developer task, so the user-facing CLI stays minimal |
-| Localhost-only binding | Docker exception via `DAILY_DIFF_HOST` (step 22) | A container can't port-map a loopback-bound server |
+| Localhost-only binding | Docker exception via `SINCE_YESTERDAY_HOST` (step 22) | A container can't port-map a loopback-bound server |
 
 ### B.1 Runtime and project shape
 
 - Node **≥ 20**. ESM only (`"type": "module"`). TypeScript `strict: true`.
-- One npm package called `daily-diff`, MIT license, with `bin: { "daily-diff": "dist/cli.js" }`.
+- One npm package called `since-yesterday`, MIT license, with `bin: { "since-yesterday": "dist/cli.js" }`.
 - The server is compiled with `tsc` to `dist/`. The web app is built with Vite to `dist/web/`, and the server serves it as static files.
-- Default port is **4242**, overridable with `--port <n>`. On start the CLI prints `Daily Diff running at http://127.0.0.1:<port>`. It does not open a browser.
+- Default port is **4242**, overridable with `--port <n>`. On start the CLI prints `Since Yesterday running at http://127.0.0.1:<port>`. It does not open a browser.
 
 ### B.2 Dependency allowlist
 
@@ -84,17 +84,17 @@ Not allowed: a router library, UI component kits, state libraries, HTML parsers,
 ### B.3 Directory layout
 
 ```
-daily-diff/
+since-yesterday/
   CLAUDE.md
   package.json  tsconfig.json  tsconfig.web.json  vite.config.ts  vitest.config.ts  drizzle.config.ts
   Dockerfile  README.md  CONTRIBUTING.md  LICENSE
   drizzle/                     # generated SQL migrations (committed)
-  docs/daily-diff-architecture.md  docs/build-plan.md  docs/plan-issues.md  docs/acceptance.md
+  docs/architecture.md  docs/build-plan.md  docs/plan-issues.md  docs/acceptance.md
   scripts/verify-packs.ts  scripts/dev.mjs  scripts/seed-demo.ts  scripts/rerun-stage.ts
   src/
     cli.ts                     # entry: parse args → startup → serve
     startup.ts                 # dirs, backup, migrate, config, server, ensureToday
-    paths.ts                   # DAILY_DIFF_HOME resolution
+    paths.ts                   # SINCE_YESTERDAY_HOME resolution
     config.ts                  # load/save config.json (0600)
     time.ts                    # localDate(now), window math
     db/
@@ -193,7 +193,7 @@ export class LlmError extends Error { code: 'auth' | 'llm'; retryable: boolean }
 Key resolution order: the env var first, then `config.apiKey`. `keySource` is reported as `'env' | 'config' | 'none'`.
 Also export `SUGGESTED_MODELS: Record<provider, { fast: string; strong: string }>`. **Fill these in from each provider's current docs at build time, and cite the doc URL in a comment.** For ollama, suggest a commonly available local model and say so in the UI.
 
-### B.6 Config (`~/.daily-diff/config.json`, written with mode `0o600`)
+### B.6 Config (`~/.since-yesterday/config.json`, written with mode `0o600`)
 
 ```ts
 const Config = z.object({
@@ -271,7 +271,7 @@ Every step lists **Files**, **Spec** and **Verify**. Steps marked **[TDD]** also
 ### Phase 1 — Foundation
 
 #### Step 0 — Scaffold
-**Files:** `package.json`, `tsconfig.json`, `tsconfig.web.json`, `vite.config.ts`, `vitest.config.ts`, `drizzle.config.ts`, `LICENSE` (MIT), `.gitignore`, `scripts/dev.mjs`, `src/cli.ts` (prints the version only, for now), placeholder `src/web/index.html` and `src/web/main.tsx` (renders "Daily Diff"), `tests/smoke.test.ts`.
+**Files:** `package.json`, `tsconfig.json`, `tsconfig.web.json`, `vite.config.ts`, `vitest.config.ts`, `drizzle.config.ts`, `LICENSE` (MIT), `.gitignore`, `scripts/dev.mjs`, `src/cli.ts` (prints the version only, for now), placeholder `src/web/index.html` and `src/web/main.tsx` (renders "Since Yesterday"), `tests/smoke.test.ts`.
 **Spec:**
 - Scripts: `dev` (`node scripts/dev.mjs`, which uses `child_process.spawn` to run `tsx watch src/cli.ts` and `vite` together with prefixed output, kills both on exit, and has Vite proxy `/api` to 4242), `build` (`tsc -p tsconfig.json && vite build`), `typecheck` (`tsc --noEmit` for both tsconfigs), `test` (`vitest run`), `db:generate` (`drizzle-kit generate`).
 - `package.json` `files` is `["dist", "drizzle"]`. A `postbuild` script (inline `node -e`, or `scripts/copy-packs.mjs`) copies `src/packs/*.json` to `dist/packs/`. At runtime, packs load from `dist/packs` relative to the compiled module.
@@ -284,7 +284,7 @@ Every step lists **Files**, **Spec** and **Verify**. Steps marked **[TDD]** also
 **Files:** `src/paths.ts`, `src/time.ts`, `src/config.ts`, `tests/config.test.ts`, `tests/time.test.ts`.
 **Tests (write first):** default config when the file is missing; save then load round-trips; file mode is 0600 (skip on Windows); an invalid file is renamed `.bad-*` and defaults are returned; an env key wins over a config key; `localDate` returns the correct date near midnight for a fixed TZ (`process.env.TZ` set in the test).
 **Spec:**
-- `paths()` returns `{ home, db, config, backups }` under `DAILY_DIFF_HOME ?? ~/.daily-diff` and creates the directories.
+- `paths()` returns `{ home, db, config, backups }` under `SINCE_YESTERDAY_HOME ?? ~/.since-yesterday` and creates the directories. *(Added 2026-12-05 with the rename from Daily Diff:)* with no override, an existing `~/.daily-diff` is moved to `~/.since-yesterday` once (only if the new one doesn't exist); in any home, a `daily-diff.db` (with its `-wal`/`-shm`) becomes `since-yesterday.db` unless that exists; the old `DAILY_DIFF_HOME` is still honored when `SINCE_YESTERDAY_HOME` isn't set.
 - `localDate(d: Date): string` returns `YYYY-MM-DD` in the system timezone.
 - `loadConfig()` and `saveConfig(partial)` follow §B.6 and merge on save. The file mode must be `0o600`.
 - `resolveKey(config)` returns `{ key?: string, source: 'env'|'config'|'none' }` using the env var table in §B.5.
@@ -297,7 +297,7 @@ Every step lists **Files**, **Spec** and **Verify**. Steps marked **[TDD]** also
 **Spec:**
 - Schema exactly as in §B.7. Generate the migration with drizzle-kit, then add the FTS migration as a custom migration.
 - `openDb(path)` turns on WAL and `foreign_keys = ON`.
-- `backupIfUpgrading(paths, currentVersion, config)`: if the DB file exists and `config.lastRunVersion !== currentVersion`, copy the DB to `backups/daily-diff-<lastRunVersion|unknown>-<timestamp>.db` and keep only the newest 5 backups. Return the backup path or null. **Then** run migrations, then save `lastRunVersion`.
+- `backupIfUpgrading(paths, currentVersion, config)`: if the DB file exists and `config.lastRunVersion !== currentVersion`, copy the DB to `backups/since-yesterday-<lastRunVersion|unknown>-<timestamp>.db` and keep only the newest 5 backups (older `daily-diff-*.db` backups from before the rename count and are pruned too). Return the backup path or null. **Then** run migrations, then save `lastRunVersion`.
 
 **Verify:** baseline.
 
@@ -324,7 +324,7 @@ Every step lists **Files**, **Spec** and **Verify**. Steps marked **[TDD]** also
 - `fetchHn(source, since, opts)` calls `GET https://hn.algolia.com/api/v1/search_by_date?tags=<hnTags>&numericFilters=<encodeURIComponent("created_at_i>=<since/1000>,points>=50")>&hitsPerPage=100`. Build the query with `URLSearchParams`. For each hit: `url = hit.url ?? item page`, `discussionUrl = https://news.ycombinator.com/item?id=<objectID>`, `hnId = objectID`.
 - `hnComments(hnId, opts)` calls `GET https://hn.algolia.com/api/v1/items/<id>` and takes the first 20 top-level comment texts, stripped, joined with `\n---\n`, truncated to 4000.
 - `hnSearchByUrl(url, opts)` calls `GET .../search?query=<url>&restrictSearchableAttributes=url&hitsPerPage=1` and returns the hnId or null.
-- `redditComments(permalinkUrl, opts)` calls `GET <url>.json?limit=20&sort=top` with header `User-Agent: daily-diff/<version>` and a 5s timeout. It takes the top-level comment bodies, truncated to 4000 total. It **never throws**: any failure returns null.
+- `redditComments(permalinkUrl, opts)` calls `GET <url>.json?limit=20&sort=top` with header `User-Agent: since-yesterday/<version>` and a 5s timeout. It takes the top-level comment bodies, truncated to 4000 total. It **never throws**: any failure returns null.
 
 **Verify:** baseline.
 
@@ -446,7 +446,7 @@ Every step lists **Files**, **Spec** and **Verify**. Steps marked **[TDD]** also
 - `progress.get()` returns `{ running: boolean; stage: number; message: string }`.
 - **Stage idempotency.** Each stage S3–S7 runs in **one SQLite transaction**: delete this digest's prior output for that stage, write the new output, add usage to the token totals, and set `stage`. S3 deletes the digest's `stories`, which cascades. S4, S5 and S6 overwrite columns. S7 deletes `digest_entries` and `learn_items`. All FKs pointing at `stories` and `digests` are `ON DELETE CASCADE`, including `favorites`, `favorite_tags` and `feedback`.
 - **`scripts/rerun-stage.ts <date> <stage>`** (dev only, run with tsx) sets that digest to `status = 'running', stage = <stage − 1>`, then calls `ensureToday`. It's for prompt tuning.
-- **`scripts/seed-demo.ts`** sets `DAILY_DIFF_HOME=./.demo-home`, writes an onboarded config, seeds fixture sources, and runs the pipeline using the fixture `fetchFn` and `FakeLlm` with `tests/fixtures/llm/handlers.ts`. `npm run demo` runs it, then starts the server with the same home. Add `.demo-home` to `.gitignore`.
+- **`scripts/seed-demo.ts`** sets `SINCE_YESTERDAY_HOME=./.demo-home`, writes an onboarded config, seeds fixture sources, and runs the pipeline using the fixture `fetchFn` and `FakeLlm` with `tests/fixtures/llm/handlers.ts`. `npm run demo` runs it, then starts the server with the same home. Add `.demo-home` to `.gitignore`.
 
 **Verify:** baseline.
 
@@ -545,7 +545,7 @@ Phase 5 is functional UI only. Style it cleanly with Tailwind: readable type, ge
 
 #### Step 19 — Sources
 **Files:** `pages/Sources.tsx`.
-**Spec:** sources grouped by pack, plus a Custom group, each with an enable toggle and a health dot (ok, error, or never fetched) with `lastError` in a tooltip. Packs have toggles. Each source has inline editing for `title` and `type` through `PATCH`, and custom sources have a delete button. **Add source:** paste a URL, call discover, show the preview of 3 items and the title, pick a type, then save. When nothing is found, show the reason with the text "No feed found — Daily Diff only supports RSS/Atom feeds."
+**Spec:** sources grouped by pack, plus a Custom group, each with an enable toggle and a health dot (ok, error, or never fetched) with `lastError` in a tooltip. Packs have toggles. Each source has inline editing for `title` and `type` through `PATCH`, and custom sources have a delete button. **Add source:** paste a URL, call discover, show the preview of 3 items and the title, pick a type, then save. When nothing is found, show the reason with the text "No feed found — Since Yesterday only supports RSS/Atom feeds."
 **Verify:** baseline, plus a manual check.
 
 #### Step 20 — Settings
@@ -566,7 +566,7 @@ Phase 5 is functional UI only. Style it cleanly with Tailwind: readable type, ge
 3. **Packs.** Checkboxes, with `defaultEnabled` packs pre-checked.
 
 **Finish** calls `POST /api/packs`, then `POST /api/onboarding/complete`, then navigates to Today, where the progress strip shows the first build.
-**Verify:** baseline, plus a manual run from an empty `DAILY_DIFF_HOME` through to a built digest with a real key.
+**Verify:** baseline, plus a manual run from an empty `SINCE_YESTERDAY_HOME` through to a built digest with a real key.
 
 ### Phase 6 — Ship
 
@@ -575,21 +575,21 @@ Phase 5 is functional UI only. Style it cleanly with Tailwind: readable type, ge
 **Spec:**
 - The CLI flags are `--port <n>`, `--version` and `--help`. Nothing else.
 - Handle `SIGINT` and `SIGTERM` gracefully: stop the server and close the DB.
-- **[Δ] Dockerfile:** multi-stage on `node:22-slim`. This is the only exception to localhost-only binding, and it's needed because a container can't port-map a loopback-bound server. It sets `DAILY_DIFF_HOME=/data` with `VOLUME /data` and exposes 4242. **Note:** inside Docker the server must bind `0.0.0.0` for port mapping to work, so add an env var `DAILY_DIFF_HOST`, honored *only* when `/.dockerenv` exists. The README must document running it as `docker run -p 127.0.0.1:4242:4242 …`.
+- **[Δ] Dockerfile:** multi-stage on `node:22-slim`. This is the only exception to localhost-only binding, and it's needed because a container can't port-map a loopback-bound server. It sets `SINCE_YESTERDAY_HOME=/data` with `VOLUME /data` and exposes 4242. **Note:** inside Docker the server must bind `0.0.0.0` for port mapping to work, so add an env var `SINCE_YESTERDAY_HOST`, honored *only* when `/.dockerenv` exists. The README must document running it as `docker run -p 127.0.0.1:4242:4242 …`.
 
-**Verify:** `npm pack` produces a tarball; `DAILY_DIFF_HOME=$(mktemp -d) npx ./daily-diff-*.tgz --port 4300` starts and serves the UI; `docker build` and `docker run` work with the documented command.
+**Verify:** `npm pack` produces a tarball; `SINCE_YESTERDAY_HOME=$(mktemp -d) npx ./since-yesterday-*.tgz --port 4300` starts and serves the UI; `docker build` and `docker run` work with the documented command.
 
 #### Step 23 — Measure and document
 **Files:** `README.md`, `CONTRIBUTING.md`.
 **Spec:**
-- Run 3 or more real builds with the default packs on at least one provider. Each build uses a fresh `DAILY_DIFF_HOME` (so each covers a 24h window), and you can run them on the same day. Record `durationMs` and the token totals from `digests`, compute the cost from the provider's published pricing (cite the URL and date), and put a small table in the README. **Don't estimate. Only publish measured numbers.**
-- **README:** a 60-second quick start (`npx daily-diff`), supported providers and env vars, the measured cost and build time, the privacy statement (localhost only, no telemetry, the exact list of outbound destinations from rule 7), the data directory and backups, Docker usage, and a link to the architecture doc.
+- Run 3 or more real builds with the default packs on at least one provider. Each build uses a fresh `SINCE_YESTERDAY_HOME` (so each covers a 24h window), and you can run them on the same day. Record `durationMs` and the token totals from `digests`, compute the cost from the provider's published pricing (cite the URL and date), and put a small table in the README. **Don't estimate. Only publish measured numbers.**
+- **README:** a 60-second quick start (`npx since-yesterday`), supported providers and env vars, the measured cost and build time, the privacy statement (localhost only, no telemetry, the exact list of outbound destinations from rule 7), the data directory and backups, Docker usage, and a link to the architecture doc.
 - **CONTRIBUTING:** dev setup, the test commands, and "Adding a source pack" (the JSON format from §B.8, running `verify-packs`, one pack per PR).
 
-**Verify:** a fresh clone, followed by the README's dev-setup commands exactly as written, works. The `npx daily-diff` quick start is verified with the step-22 tarball, because the package isn't on npm yet.
+**Verify:** a fresh clone, followed by the README's dev-setup commands exactly as written, works. The `npx since-yesterday` quick start is verified with the step-22 tarball, because the package isn't on npm yet.
 
 #### Step 24 — Final acceptance audit
-Go through `docs/daily-diff-architecture.md` section by section and check each decision against the code. Record the result in `docs/acceptance.md` as a table of decision, where it's implemented (file), and the test that covers it. Any gap goes back as a fix before release. Also confirm that every Part A rule-7 invariant has a test, or a written manual check for Docker.
+Go through `docs/architecture.md` section by section and check each decision against the code. Record the result in `docs/acceptance.md` as a table of decision, where it's implemented (file), and the test that covers it. Any gap goes back as a fix before release. Also confirm that every Part A rule-7 invariant has a test, or a written manual check for Docker.
 
 ---
 
@@ -755,13 +755,13 @@ Go through `docs/daily-diff-architecture.md` section by section and check each d
   - Replaces that date's `scrub_learn` rows.
   - Re-running the same date is idempotent.
 - `runScrub({ store, now, fetchFn, llmFactory, env })`:
-  - Uses a fresh temporary `DAILY_DIFF_HOME`.
+  - Uses a fresh temporary `SINCE_YESTERDAY_HOME`.
   - Seeds the packs and runs the pipeline with `scrub: { profile: env.SCRUB_PROFILE ?? '', includeReddit: env.SCRUB_INCLUDE_REDDIT === 'true' }`, and calls `toPublished` with `allowReddit` set to the same value.
   - The window starts at the end of `lastPublishedDate` (capped at 7 days); with none, it's the default first-run window.
   - Then `upsertCatalog` and `upsertScrub(toPublished(...))`.
   - If the pipeline ends raw (`isRaw`), it publishes nothing and throws, so the workflow fails.
   - *(Added during step 34:)* the window comes from a placeholder "done" digest seeded at the last published `windowEnd`. If a gap makes the build a catch-up, the missed-day digests from step 29 are published under their own dates. The catalog leaves out Reddit sources unless `includeReddit`. `lastPublished` looks strictly before today, so re-running today re-scrubs from the previous day's end.
-- CLI: `daily-diff scrub` reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the environment and exits non-zero on failure. Error output is redacted (both keys).
+- CLI: `since-yesterday scrub` reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the environment and exits non-zero on failure. Error output is redacted (both keys).
 **Tests (write first, FakeLlm and an in-memory ScrubStore):**
 - One run publishes a scrub whose stories all have keys.
 - A second run for the same date doesn't duplicate.
@@ -773,7 +773,7 @@ Go through `docs/daily-diff-architecture.md` section by section and check each d
 #### Step 35 — Scheduled workflow at 5am ET [TDD for the gate]
 **Files:** `src/scrub/schedule.ts`, `.github/workflows/scrub.yml`, `tests/schedule.test.ts`.
 **Spec:**
-- `isScrubHour(now: Date): boolean` is true from 03:00 to 23:59 in `America/New_York`. *(Changed 2026-12-02 from 05:00, see plan-issues.)* *(Changed 2026-12-01, see plan-issues: GitHub started the 09:17 UTC runs about 10 hours late, so a 05:00–06:59 window published nothing.)* Use `Intl.DateTimeFormat`; no date library. *(Changed during step 35:)* a one-hour window would drop a whole day if the summer 09:17 run started 43+ minutes late. `alreadyPublished(store, date)` makes the second run skip instead. Both run behind `daily-diff scrub --scheduled`; manual runs skip both checks.
+- `isScrubHour(now: Date): boolean` is true from 03:00 to 23:59 in `America/New_York`. *(Changed 2026-12-02 from 05:00, see plan-issues.)* *(Changed 2026-12-01, see plan-issues: GitHub started the 09:17 UTC runs about 10 hours late, so a 05:00–06:59 window published nothing.)* Use `Intl.DateTimeFormat`; no date library. *(Changed during step 35:)* a one-hour window would drop a whole day if the summer 09:17 run started 43+ minutes late. `alreadyPublished(store, date)` makes the second run skip instead. Both run behind `since-yesterday scrub --scheduled`; manual runs skip both checks.
 - **The workflow:**
   - Triggers: `schedule: cron '17 9 * * *'` and `'17 10 * * *'`, plus `workflow_dispatch`. Running at :17 avoids the top-of-hour queue, so the scrub is ready around 05:30 ET.
   - The first job step runs `node --import tsx -e` on `isScrubHour`, skipped for `workflow_dispatch`, and stops the job when false.
@@ -791,11 +791,11 @@ Go through `docs/daily-diff-architecture.md` section by section and check each d
 **Files:** `src/web/data/local.ts`, `src/web/data/supabase.ts`, `src/web/data/index.ts`, `tests/web-data.test.ts`.
 **Spec:**
 - `LocalSettings`: `{ onboarded, packs, disabledSources, topics: Topic[], keywords: string[], highlightsCap, relevanceThreshold, favorites: {key, createdAt, tags}[], feedback: {key, kind, createdAt}[], streak }`.
-- `loadLocal(storage)` and `saveLocal(storage, s)` use the key `daily-diff:v2`. They tolerate a missing or bad value by returning defaults, and a throwing `storage` the same way.
+- `loadLocal(storage)` and `saveLocal(storage, s)` use the key `since-yesterday:v2`. They tolerate a missing or bad value by returning defaults, and a throwing `storage` the same way. *(Added 2026-12-05 with the rename from Daily Diff:)* before the first load, `migrateLegacyKeys(storage)` copies `daily-diff:v2` and `daily-diff:synced-user` to their new keys when those are absent, then removes every `daily-diff:` key (old cached days are refetched).
 - `getClient(settings, factory): SupabaseClient | null` returns `null` and **never calls `factory`** while `settings.onboarded` is false. `factory` is `createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)`, created once.
 - `getClient(settings, factory, { forSignIn: true })` is the single gate exception. It may create the client before onboarding, and it's used only by the sign-in action.
 - Read functions `scrubFor(client, date, cache)`, `scrubDates(client)`, `search(client, q)` (`textSearch` on `fts`), `catalog(client)`. Each returns typed rows.
-- **Day cache:** a published day never changes, so `scrubFor` reads `localStorage` key `daily-diff:scrub:<date>` first and fetches only on a miss. It stores the 14 most recent dates and evicts the oldest. Storage errors just skip the cache.
+- **Day cache:** a published day never changes, so `scrubFor` reads `localStorage` key `since-yesterday:scrub:<date>` first and fetches only on a miss. It stores the 14 most recent dates and evicts the oldest. Storage errors just skip the cache.
 **Tests (write first):**
 - Before onboarding, `getClient` returns null and a spy factory has 0 calls.
 - After onboarding, it's called once even across repeated `getClient` calls.
@@ -889,7 +889,7 @@ Go through `docs/daily-diff-architecture.md` section by section and check each d
   - The streak keeps the higher `best` and the later `last_date`.
 - `UserStore` is an interface (`load`, `save`); the Supabase implementation upserts the user tables.
 - After the first merge, every change writes through to Supabase and to `localStorage`. Signing out keeps `localStorage`.
-- *(Made explicit in step 40:)* a device merges only on its first sign-in for that user (it records `daily-diff:synced-user`). After that the remote state replaces the local copy, so a favorite removed on another device doesn't come back. Auth uses the PKCE flow, so the redirect's `?code=` never touches the hash router, and a `?code=` in the URL counts as the explicit sign-in action for the onboarding gate.
+- *(Made explicit in step 40:)* a device merges only on its first sign-in for that user (it records `since-yesterday:synced-user`). After that the remote state replaces the local copy, so a favorite removed on another device doesn't come back. Auth uses the PKCE flow, so the redirect's `?code=` never touches the hash router, and a `?code=` in the URL counts as the explicit sign-in action for the onboarding gate.
 **Tests (write first):** each merge rule; merging twice changes nothing; a remote with an older `updatedAt` doesn't overwrite newer local settings.
 **Verify:**
 - Baseline.
@@ -905,7 +905,7 @@ Go through `docs/daily-diff-architecture.md` section by section and check each d
   - Then map favorites, favorite tags and feedback from `story_id` to `storyKey`, and the streak to the user's rows through `userStore`.
   - It returns `{ scrubs, stories, favorites, tags, feedback }` counts.
   - Idempotent. It never writes to the local database.
-- CLI: `daily-diff import-local --email <email>`:
+- CLI: `since-yesterday import-local --email <email>`:
   - Looks up the user id by email with the admin API, using the service key from the environment. The email is the one on the GitHub account used to sign in.
   - Fails with "sign in once on the site first" when the user isn't found.
   - Prints the counts.
@@ -917,13 +917,13 @@ Go through `docs/daily-diff-architecture.md` section by section and check each d
 **Verify:** baseline, plus a manual check: import into the shared project and confirm that Favorites on the hosted site matches the local app.
 
 #### Step 42 — Retire unused local-app code (after M2 has been in use)
-**Files:** `src/server/*`, `src/web/api.ts`, `src/pipeline/split.ts`, `docs/daily-diff-architecture.md`.
+**Files:** `src/server/*`, `src/web/api.ts`, `src/pipeline/split.ts`, `docs/architecture.md`.
 **Spec:**
 - Delete the Hono routes and the pages the hosted app no longer uses, and `src/web/api.ts`.
 - Keep the pipeline, the database, the packs and the CLI (`scrub`, `import-local`).
 - Remove the step 29 split if scrub mode makes it unreachable, along with its tests. List each removal in the commit body.
 - Add a short note to the architecture doc pointing to the design.
-**Verify:** baseline; `daily-diff scrub` still publishes against the local stack.
+**Verify:** baseline; `since-yesterday scrub` still publishes against the local stack.
 
 ---
 

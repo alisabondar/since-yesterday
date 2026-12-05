@@ -2,18 +2,18 @@
 import { startup } from './startup.js';
 import { VERSION } from './version.js';
 
-const HELP = `daily-diff ${VERSION} — a local-first daily AI & tech briefing
+const HELP = `since-yesterday ${VERSION} — a local-first daily AI & tech briefing
 
-Usage: daily-diff [--port <n>]
-       daily-diff scrub [--scheduled]   run the shared scrub and publish it to Supabase
-                                         (--scheduled: after 03:00 ET, once a day)
-       daily-diff import-local --email <e>  copy ~/.daily-diff into Supabase once
+Usage: since-yesterday [--port <n>]
+       since-yesterday scrub [--scheduled]   run the shared scrub and publish it to Supabase
+                                              (--scheduled: after 03:00 ET, once a day)
+       since-yesterday import-local --email <e>  copy ~/.since-yesterday into Supabase once
 
   --port <n>   port to serve on (default 4242), bound to 127.0.0.1
   --version    print the version
   --help       show this help
 
-Data lives in ~/.daily-diff (override with DAILY_DIFF_HOME).`;
+Data lives in ~/.since-yesterday (override with SINCE_YESTERDAY_HOME).`;
 
 const args = process.argv.slice(2);
 
@@ -46,11 +46,11 @@ if (args.includes('--help')) {
     process.exit(1);
   }
   process.on('uncaughtException', (err: NodeJS.ErrnoException) => {
-    if (err.code === 'EADDRINUSE') console.error(`Port ${port} is already in use. Is Daily Diff already running? Try --port <n>.`);
+    if (err.code === 'EADDRINUSE') console.error(`Port ${port} is already in use. Is Since Yesterday already running? Try --port <n>.`);
     else console.error(err);
     process.exit(1);
   });
-  const { close } = await startup({ port, onListening: (url) => console.log(`Daily Diff running at ${url}`) });
+  const { close } = await startup({ port, onListening: (url) => console.log(`Since Yesterday running at ${url}`) });
   const shutdown = () => {
     close();
     process.exit(0);

@@ -1,7 +1,7 @@
 // npm run demo: builds a demo digest in ./.demo-home from fixtures + FakeLlm (no network, no key).
 import { resolve } from 'node:path';
 
-process.env.DAILY_DIFF_HOME = resolve('.demo-home');
+process.env.SINCE_YESTERDAY_HOME = resolve('.demo-home');
 
 const { saveConfig, loadConfig } = await import('../src/config.js');
 const { openDb } = await import('../src/db/client.js');
@@ -44,4 +44,4 @@ const res = await ensureToday({
   now: () => new Date('2026-10-28T20:00:00Z'),
   retryDelaysMs: [0, 0],
 });
-console.log('demo digest:', res, 'home:', process.env.DAILY_DIFF_HOME);
+console.log('demo digest:', res, 'home:', process.env.SINCE_YESTERDAY_HOME);

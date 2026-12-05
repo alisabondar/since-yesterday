@@ -1,4 +1,4 @@
-# Daily Diff
+# Since Yesterday
 
 A local-first daily briefing that turns many AI and tech feeds into one short, curated digest per day.
 

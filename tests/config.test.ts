@@ -7,22 +7,22 @@ import { paths } from '../src/paths.js';
 
 let home: string;
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'dd-'));
-  process.env.DAILY_DIFF_HOME = home;
+  home = mkdtempSync(join(tmpdir(), 'sy-'));
+  process.env.SINCE_YESTERDAY_HOME = home;
 });
 let cwd: string;
 beforeEach(() => {
-  cwd = mkdtempSync(join(tmpdir(), 'dd-cwd-'));
+  cwd = mkdtempSync(join(tmpdir(), 'sy-cwd-'));
   vi.spyOn(process, 'cwd').mockReturnValue(cwd);
 });
 afterEach(() => {
   vi.restoreAllMocks();
-  for (const v of ['DAILY_DIFF_HOME', 'ANTHROPIC_API_KEY', 'LLM_PROVIDER', 'LLM_MODEL', 'LLM_FAST_MODEL', 'LLM_EFFORT']) delete process.env[v];
+  for (const v of ['SINCE_YESTERDAY_HOME', 'ANTHROPIC_API_KEY', 'LLM_PROVIDER', 'LLM_MODEL', 'LLM_FAST_MODEL', 'LLM_EFFORT']) delete process.env[v];
 });
 
 const defaults = Config.parse({});
 
-test('paths live under DAILY_DIFF_HOME and dirs exist', () => {
+test('paths live under SINCE_YESTERDAY_HOME and dirs exist', () => {
   const p = paths();
   expect(p.home).toBe(home);
   expect(p.config).toBe(join(home, 'config.json'));
@@ -60,7 +60,7 @@ test('schema-invalid file is also renamed', () => {
   expect(readdirSync(home).some((f) => f.startsWith('config.json.bad-'))).toBe(true);
 });
 
-test('key comes from the env var, else from $DAILY_DIFF_HOME/.env, else none', () => {
+test('key comes from the env var, else from $SINCE_YESTERDAY_HOME/.env, else none', () => {
   const c = { ...defaults, provider: 'anthropic' as const };
   expect(resolveKey(c)).toEqual({ source: 'none' });
   writeFileSync(join(home, '.env'), '# keys\nOPENAI_API_KEY=other\nANTHROPIC_API_KEY="file-key"\n');
@@ -89,7 +89,7 @@ test('a legacy apiKey in config.json is ignored and dropped on save', () => {
   expect(readFileSync(paths().config, 'utf8')).not.toContain('old-key');
 });
 
-test('./.env in the working directory wins over $DAILY_DIFF_HOME/.env; the real env wins over both', () => {
+test('./.env in the working directory wins over $SINCE_YESTERDAY_HOME/.env; the real env wins over both', () => {
   const c = { ...defaults, provider: 'anthropic' as const };
   writeFileSync(join(home, '.env'), 'ANTHROPIC_API_KEY=home-key');
   writeFileSync(join(cwd, '.env'), 'ANTHROPIC_API_KEY=cwd-key');

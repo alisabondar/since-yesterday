@@ -10,7 +10,7 @@ import { loadPacks, seedSources, setPacks, type Pack } from '../src/packs/index.
 
 let db: Db;
 beforeEach(() => {
-  db = openDb(join(mkdtempSync(join(tmpdir(), 'dd-')), 'test.db'));
+  db = openDb(join(mkdtempSync(join(tmpdir(), 'sy-')), 'test.db'));
   runMigrations(db);
 });
 

@@ -15,9 +15,9 @@ import { VERSION } from './version.js';
 
 export interface StartupOpts { port: number; serve?: typeof honoServe; fetchFn?: typeof fetch; inDocker?: () => boolean; onListening?: (url: string) => void }
 
-/** 127.0.0.1 always, except inside Docker (/.dockerenv), where DAILY_DIFF_HOST may widen it so port mapping works. */
+/** 127.0.0.1 always, except inside Docker (/.dockerenv), where SINCE_YESTERDAY_HOST may widen it so port mapping works. */
 export function bindHost(inDocker: () => boolean = () => existsSync('/.dockerenv')): string {
-  return (inDocker() && process.env.DAILY_DIFF_HOST) || '127.0.0.1';
+  return (inDocker() && process.env.SINCE_YESTERDAY_HOST) || '127.0.0.1';
 }
 
 // src/startup.ts → <root>/dist/web; dist/startup.js → <pkg>/dist/web

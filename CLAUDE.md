@@ -1,9 +1,9 @@
-# Daily Diff — instructions for coding agents
+# Since Yesterday — instructions for coding agents
 
 You are implementing a fully specified design. Your job is to **execute the plan, not redesign it.**
 
 - **Contract:** `docs/build-plan.md`. Follow Part A (rules) at all times.
-- **Rationale:** `docs/daily-diff-architecture.md`. Read it for context only; if it differs from the build plan, the build plan wins.
+- **Rationale:** `docs/architecture.md`. Read it for context only; if it differs from the build plan, the build plan wins.
 
 ## Workflow
 
@@ -27,7 +27,7 @@ You are implementing a fully specified design. Your job is to **execute the plan
 - If the plan is ambiguous, wrong, or conflicts with reality, **stop**, write it up in `docs/plan-issues.md`, and ask the human.
 - Never weaken the security invariants: the server binds to `127.0.0.1`, keys never leave the server or reach logs, and there is no telemetry.
 - On [TDD] steps, never write implementation code before you've seen its tests fail. Never change a test just to make it pass. If a test looks wrong, log it in `docs/plan-issues.md` and ask.
-- Tests never touch the network or need an API key. Use the injected `fetchFn`, `FakeLlm`, `now`, and `DAILY_DIFF_HOME`.
+- Tests never touch the network or need an API key. Use the injected `fetchFn`, `FakeLlm`, `now`, and `SINCE_YESTERDAY_HOME`.
 
 ## General coding guidelines
 

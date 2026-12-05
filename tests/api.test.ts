@@ -22,11 +22,11 @@ process.env.TZ = 'UTC';
 let home: string;
 beforeEach(() => {
   __resetLockForTests();
-  home = mkdtempSync(join(tmpdir(), 'dd-'));
-  process.env.DAILY_DIFF_HOME = home;
+  home = mkdtempSync(join(tmpdir(), 'sy-'));
+  process.env.SINCE_YESTERDAY_HOME = home;
 });
 afterEach(() => {
-  delete process.env.DAILY_DIFF_HOME;
+  delete process.env.SINCE_YESTERDAY_HOME;
   delete process.env.ANTHROPIC_API_KEY;
 });
 
@@ -45,7 +45,7 @@ function setup(llm: FakeLlm | null = new FakeLlm(handlers)) {
   writeFileSync(join(home, '.env'), `ANTHROPIC_API_KEY=${KEY}\n`);
   const webDir = join(home, 'web');
   mkdirSync(join(webDir, 'assets'), { recursive: true });
-  writeFileSync(join(webDir, 'index.html'), '<!doctype html><title>Daily Diff</title>');
+  writeFileSync(join(webDir, 'index.html'), '<!doctype html><title>Since Yesterday</title>');
   writeFileSync(join(webDir, 'assets', 'app.js'), 'console.log(1)');
   const deps: AppDeps = {
     db, fetchFn, now: () => new Date(T0), retryDelaysMs: [0, 0],
@@ -249,7 +249,7 @@ test('POST /api/onboarding/complete sets onboarded and starts a build', async ()
 test('GET /* serves the web app with SPA fallback', async () => {
   const { req } = setup();
   expect((await req('GET', '/assets/app.js')).text).toBe('console.log(1)');
-  expect((await req('GET', '/archive')).text).toContain('<title>Daily Diff</title>');
+  expect((await req('GET', '/archive')).text).toContain('<title>Since Yesterday</title>');
   expect((await req('GET', '/api/nope')).status).toBe(404);
 });
 
@@ -266,8 +266,8 @@ test('startup binds the server to 127.0.0.1', async () => {
   close();
 });
 
-test('DAILY_DIFF_HOST is honored only inside Docker', async () => {
-  process.env.DAILY_DIFF_HOST = '0.0.0.0';
+test('SINCE_YESTERDAY_HOST is honored only inside Docker', async () => {
+  process.env.SINCE_YESTERDAY_HOST = '0.0.0.0';
   try {
     expect(bindHost(() => false)).toBe('127.0.0.1');
     expect(bindHost(() => true)).toBe('0.0.0.0');
@@ -277,7 +277,7 @@ test('DAILY_DIFF_HOST is honored only inside Docker', async () => {
     expect(calls[0].hostname).toBe('127.0.0.1');
     close();
   } finally {
-    delete process.env.DAILY_DIFF_HOST;
+    delete process.env.SINCE_YESTERDAY_HOST;
   }
   expect(bindHost(() => true)).toBe('127.0.0.1');
 });

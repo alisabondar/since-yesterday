@@ -153,7 +153,7 @@ export function Today({ date }: { date?: string }) {
       {scrub && (
         <>
           <header className="border-b border-neutral-400 pb-3 text-center">
-            <h1 className="inline-flex items-center gap-3 text-4xl font-semibold tracking-tight"><img src="favicon.svg" alt="" className="h-[0.8em] w-[0.8em]" />The Daily Diff</h1>
+            <h1 className="inline-flex items-center gap-3 text-4xl font-semibold tracking-tight"><img src="favicon.svg" alt="" className="h-[0.8em] w-[0.8em]" />Since Yesterday</h1>
             <p className="mt-1 text-sm text-neutral-500">
               {[`a calm ${partOfDay(new Date().getHours())} read`, day, `${all.length} ${all.length === 1 ? 'story' : 'stories'}`, ...(releases ? [`${releases} model ${releases === 1 ? 'release' : 'releases'}`] : [])].map((part, i) => (
                 <span key={i}>{i > 0 && ' · '}<span className="whitespace-nowrap">{part}</span></span>

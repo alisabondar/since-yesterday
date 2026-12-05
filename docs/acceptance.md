@@ -1,6 +1,6 @@
 # Acceptance audit (step 24)
 
-Audited 2026-11-03 against `docs/daily-diff-architecture.md`, section by section. Each row lists where the decision is implemented and the test or check that covers it. **Status:** ✅ implemented and covered · Δ deliberate deviation (build plan §B.0, or approved in `docs/plan-issues.md`) · 👤 manual check that's left for the human.
+Audited 2026-11-03 against `docs/architecture.md`, section by section. Each row lists where the decision is implemented and the test or check that covers it. **Status:** ✅ implemented and covered · Δ deliberate deviation (build plan §B.0, or approved in `docs/plan-issues.md`) · 👤 manual check that's left for the human.
 
 Test references are `file › test name` under `tests/`.
 
@@ -19,7 +19,7 @@ Test references are `file › test name` under `tests/`.
 |---|---|---|---|
 | Local-first, single user, no accounts | whole app (no auth code) | `api › startup binds the server to 127.0.0.1` | ✅ |
 | LLM-curated, not a plain aggregator | `pipeline/s3`–`s7` | `pipeline › happy path…` | ✅ |
-| `npx daily-diff`, with Docker as a secondary option | `package.json` `bin`, `cli.ts`, `Dockerfile` | step 22: `npm pack` (70 files), packed CLI served the UI from an empty home | 👤 `npx` on a clean machine and `docker build/run` (sandbox has no registry/Docker access) |
+| `npx since-yesterday`, with Docker as a secondary option | `package.json` `bin`, `cli.ts`, `Dockerfile` | step 22: `npm pack` (70 files), packed CLI served the UI from an empty home | 👤 `npx` on a clean machine and `docker build/run` (sandbox has no registry/Docker access) |
 
 ## 3. Tech stack
 
@@ -37,12 +37,12 @@ Test references are `file › test name` under `tests/`.
 
 | Decision | Implemented in | Covered by | Status |
 |---|---|---|---|
-| Data dir `~/.daily-diff` with db, config.json, backups | `paths.ts` | `config › paths live under DAILY_DIFF_HOME and dirs exist` | ✅ |
+| Data dir `~/.since-yesterday` with db, config.json, backups | `paths.ts` | `config › paths live under SINCE_YESTERDAY_HOME and dirs exist` | ✅ |
 | `config.json` written 0600 | `config.ts` `saveConfig` | `config › config file mode is 0600` | ✅ |
-| Keys from env first, else saved in config.json | `config.ts` `resolveKey`/`envValue` | `config › key comes from the env var, else from $DAILY_DIFF_HOME/.env…`, `config › ./.env in the working directory wins…` | Δ approved: env or `.env` only, never config.json (`config › a legacy apiKey … is ignored and dropped`) |
+| Keys from env first, else saved in config.json | `config.ts` `resolveKey`/`envValue` | `config › key comes from the env var, else from $SINCE_YESTERDAY_HOME/.env…`, `config › ./.env in the working directory wins…` | Δ approved: env or `.env` only, never config.json (`config › a legacy apiKey … is ignored and dropped`) |
 | Keys never shown after entry, never sent except to the provider | `routes/settings.ts` (no key in responses), `web/` (no key input) | `api › GET /api/settings never includes the apiKey`, `invariants › the web bundle never reads env vars…` | ✅ |
 | Fast and strong models; Ollama free | `llm/providers.ts`, `LlmJsonOpts.tier` | `llm › ai-sdk: picks the tier model…`, `bedrock › uses the fast model for the fast tier…` | ✅ |
-| Server binds 127.0.0.1 only | `startup.ts` `bindHost` | `api › startup binds the server to 127.0.0.1`, `api › DAILY_DIFF_HOST is honored only inside Docker` | ✅ (Δ Docker exception, §B.0) |
+| Server binds 127.0.0.1 only | `startup.ts` `bindHost` | `api › startup binds the server to 127.0.0.1`, `api › SINCE_YESTERDAY_HOST is honored only inside Docker` | ✅ (Δ Docker exception, §B.0) |
 | No telemetry; outbound only to the allowed destinations | all fetches go through injected `fetchFn` | `invariants › no outbound host outside the rule-7 list is hard-coded` | ✅ |
 
 ## 5. Sources
@@ -127,7 +127,7 @@ Test references are `file › test name` under `tests/`.
 | Decision | Implemented in | Covered by | Status |
 |---|---|---|---|
 | README: quick start, providers, measured cost, privacy | `README.md` | step 23 | ✅ |
-| Architecture doc | `docs/daily-diff-architecture.md` | — | ✅ |
+| Architecture doc | `docs/architecture.md` | — | ✅ |
 | CONTRIBUTING: adding a source pack | `CONTRIBUTING.md` | step 23 | ✅ |
 
 ## 13. Scope
@@ -138,7 +138,7 @@ Every v1 item is listed above. v2 items (learned personalization, scraping, OS k
 
 | Invariant | Covered by |
 |---|---|
-| Server binds 127.0.0.1 only (Docker exception only with `/.dockerenv`) | `api › startup binds the server to 127.0.0.1`, `api › DAILY_DIFF_HOST is honored only inside Docker`; 👤 Docker: `docker run -p 127.0.0.1:4242:4242 …`, then confirm the port isn't reachable from another machine |
+| Server binds 127.0.0.1 only (Docker exception only with `/.dockerenv`) | `api › startup binds the server to 127.0.0.1`, `api › SINCE_YESTERDAY_HOST is honored only inside Docker`; 👤 Docker: `docker run -p 127.0.0.1:4242:4242 …`, then confirm the port isn't reachable from another machine |
 | Keys never in API responses | `api › GET /api/settings never includes the apiKey`, `api › GET /api/settings reports env overrides…` (no key, only the file path) |
 | Keys never in error messages / stored errors | `pipeline › an auth error at S3 … key redacted`, `api › POST /api/settings/test … failures are redacted`, `config › a key from .env is redacted too` |
 | Keys never in the frontend bundle | `invariants › the web bundle never reads env vars or imports server config` |
@@ -151,6 +151,6 @@ Every v1 item is listed above. v2 items (learned personalization, scraping, OS k
 There are no implementation gaps. The one found during the audit, YouTube discovery and the empty YouTube pack, is fixed (see `docs/plan-issues.md`). Left for the human:
 
 1. `docker build` + `docker run -p 127.0.0.1:4242:4242 …` (step 22).
-2. `npm ci` and `npx daily-diff` on a clean machine (steps 22–23).
+2. `npm ci` and `npx since-yesterday` on a clean machine (steps 22–23).
 3. Confirm the Bedrock us-east-1 rate for Sonnet 5.5 against the AWS pricing page or console (README cost table).
 4. Approve the deviations listed in `docs/plan-issues.md` (Part E).

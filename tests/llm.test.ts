@@ -12,11 +12,11 @@ import { withRetry } from '../src/llm/retry.js';
 import { LlmError } from '../src/llm/types.js';
 
 beforeEach(() => {
-  process.env.DAILY_DIFF_HOME = mkdtempSync(join(tmpdir(), 'dd-'));
+  process.env.SINCE_YESTERDAY_HOME = mkdtempSync(join(tmpdir(), 'sy-'));
 });
 afterEach(() => {
   delete process.env.ANTHROPIC_API_KEY;
-  delete process.env.DAILY_DIFF_HOME;
+  delete process.env.SINCE_YESTERDAY_HOME;
 });
 
 const schema = z.object({ ok: z.literal(true) });

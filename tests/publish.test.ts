@@ -20,9 +20,9 @@ const SERVICE_KEY = 'sb_secret_TESTSERVICEKEY123';
 process.env.TZ = 'UTC';
 beforeEach(() => {
   __resetLockForTests();
-  process.env.DAILY_DIFF_HOME = mkdtempSync(join(tmpdir(), 'dd-'));
+  process.env.SINCE_YESTERDAY_HOME = mkdtempSync(join(tmpdir(), 'sy-'));
 });
-afterEach(() => delete process.env.DAILY_DIFF_HOME);
+afterEach(() => delete process.env.SINCE_YESTERDAY_HOME);
 
 class MemoryStore implements ScrubStore {
   scrubs = new Map<string, PublishedScrub>();

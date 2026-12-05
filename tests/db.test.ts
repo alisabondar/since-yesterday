@@ -12,11 +12,11 @@ import { paths } from '../src/paths.js';
 
 let home: string;
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), 'dd-'));
-  process.env.DAILY_DIFF_HOME = home;
+  home = mkdtempSync(join(tmpdir(), 'sy-'));
+  process.env.SINCE_YESTERDAY_HOME = home;
 });
 afterEach(() => {
-  delete process.env.DAILY_DIFF_HOME;
+  delete process.env.SINCE_YESTERDAY_HOME;
 });
 
 function freshDb(): Db {
@@ -77,14 +77,14 @@ test('backup is made on a version change', () => {
   const p = paths();
   writeFileSync(p.db, 'db');
   const out = backupIfUpgrading(p, '1.1.0', { ...defaults, lastRunVersion: '1.0.0' });
-  expect(out).toMatch(/daily-diff-1\.0\.0-\d+\.db$/);
+  expect(out).toMatch(/since-yesterday-1\.0\.0-\d+\.db$/);
   expect(readdirSync(p.backups)).toHaveLength(1);
 });
 
 test('backup uses "unknown" when there is no lastRunVersion', () => {
   const p = paths();
   writeFileSync(p.db, 'db');
-  expect(backupIfUpgrading(p, '1.0.0', defaults)).toMatch(/daily-diff-unknown-\d+\.db$/);
+  expect(backupIfUpgrading(p, '1.0.0', defaults)).toMatch(/since-yesterday-unknown-\d+\.db$/);
 });
 
 test('backup is skipped when the version is unchanged or no DB exists', () => {
@@ -100,11 +100,27 @@ test('backups are pruned to the newest 5', () => {
   const p = paths();
   writeFileSync(p.db, 'db');
   for (let i = 0; i < 7; i++) {
-    writeFileSync(join(p.backups, `daily-diff-0.0.${i}-${1000 + i}.db`), 'old');
+    writeFileSync(join(p.backups, `since-yesterday-0.0.${i}-${1000 + i}.db`), 'old');
   }
   backupIfUpgrading(p, '2.0.0', { ...defaults, lastRunVersion: '1.0.0' });
   const left = readdirSync(p.backups).sort();
   expect(left).toHaveLength(5);
-  expect(left).not.toContain('daily-diff-0.0.0-1000.db');
-  expect(left.some((f) => f.startsWith('daily-diff-1.0.0-'))).toBe(true);
+  expect(left).not.toContain('since-yesterday-0.0.0-1000.db');
+  expect(left.some((f) => f.startsWith('since-yesterday-1.0.0-'))).toBe(true);
+});
+
+test('backups from before the rename (daily-diff-*.db) are pruned with the new ones', () => {
+  const p = paths();
+  writeFileSync(p.db, 'db');
+  for (let i = 0; i < 4; i++) writeFileSync(join(p.backups, `daily-diff-0.0.${i}-${1000 + i}.db`), 'old');
+  for (let i = 0; i < 3; i++) writeFileSync(join(p.backups, `since-yesterday-0.1.${i}-${2000 + i}.db`), 'old');
+  writeFileSync(join(p.backups, 'notes.txt'), 'not a backup');
+  backupIfUpgrading(p, '2.0.0', { ...defaults, lastRunVersion: '1.0.0' });
+  const left = readdirSync(p.backups).sort();
+  // the newest 5 of both kinds survive; older daily-diff-* backups go; other files are left alone
+  expect(left).toHaveLength(6);
+  expect(left.filter((f) => f.startsWith('daily-diff-'))).toEqual(['daily-diff-0.0.3-1003.db']);
+  expect(left.filter((f) => f.startsWith('since-yesterday-0.1.'))).toHaveLength(3);
+  expect(left.some((f) => /^since-yesterday-1\.0\.0-\d+\.db$/.test(f))).toBe(true);
+  expect(left).toContain('notes.txt');
 });

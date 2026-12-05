@@ -34,7 +34,7 @@ test('window: a 30-day gap is clamped to 7 days', () => {
 
 let db: Db;
 beforeEach(() => {
-  db = openDb(join(mkdtempSync(join(tmpdir(), 'dd-')), 'test.db'));
+  db = openDb(join(mkdtempSync(join(tmpdir(), 'sy-')), 'test.db'));
   runMigrations(db);
 });
 
@@ -150,7 +150,7 @@ test('reddit feeds are fetched one at a time with a gap, with a User-Agent', asy
   expect(log).toHaveLength(3);
   for (let i = 1; i < log.length; i++) expect(log[i]!.start).toBeGreaterThan(log[i - 1]!.end);
   expect(sleeps).toEqual([2000, 2000]);
-  expect(log.every((l) => /^daily-diff\//.test(l.ua ?? ''))).toBe(true);
+  expect(log.every((l) => /^since-yesterday\//.test(l.ua ?? ''))).toBe(true);
   expect(reload(d).failedSourceIds).toEqual([]);
 });
 
