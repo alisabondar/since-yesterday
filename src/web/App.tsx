@@ -55,9 +55,12 @@ function Shell() {
     || (href === '#/' && route?.page === 'all' && !route.date);
   // Until onboarding is finished, only Onboarding and Privacy are reachable (and nothing talks to the backend).
   const gated = !state.onboarded && route?.page !== 'privacy';
+  // Wait for `ready`: a reader coming back from GitHub sign-in isn't onboarded in this browser yet, but the
+  // sign-in sync may bring their saved settings. Redirecting before it lands would strand them on setup
+  // instead of Today.
   useEffect(() => {
-    if (gated && route?.page !== 'onboarding') window.location.hash = '#/onboarding';
-  }, [gated, route?.page]);
+    if (ready && gated && route?.page !== 'onboarding') window.location.hash = '#/onboarding';
+  }, [ready, gated, route?.page]);
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
