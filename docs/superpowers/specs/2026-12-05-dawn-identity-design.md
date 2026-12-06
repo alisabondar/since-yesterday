@@ -12,7 +12,8 @@ Daily Diff became Since Yesterday: "a lightweight newsletter for those in the te
 - **Light mode: "Golden hour"** (chosen 2026-12-05, after the first version shipped): yellow sky (`#fcf4de` → `#f4d28a`), orange sun (`#eaa24f` → `#d0664a`), paper ground (`#f3f1ea`), ink horizon (`#2b2e28`), sage lines (`#9aa391`), edge `#c9cbbd`.
 - **Dark mode: "Before sunrise"**: indigo-to-pink sky (`#3c4064` → `#d99a8f`), gold-to-coral sun (`#f7c96e` → `#ee8a5c`), dark ground (`#2f3140`), paper horizon (`#f3f1ea`), muted lines (`#8f93a8`).
 - One `favicon.svg` switches between them with `prefers-color-scheme`, which is also how the app picks its own dark mode. The iPhone icon and the link preview are single images, so they use Golden hour.
-- Mockups: round 4 of the brainstorm (option 7) and round 6 (light and dark side by side).
+- **Dark-mode page: "Ink navy"** (chosen 2026-12-05, round 8): the dark page moves from warm sage-black to navy (`#151a24` ground, `#e9edf4` text) so it sits with the Before-sunrise icon. Light mode is unchanged. This overrides the non-goal below for dark mode only.
+- Mockups: round 4 of the brainstorm (option 7), round 6 (light and dark side by side) and round 8 (dark backgrounds).
 
 ## Goals
 

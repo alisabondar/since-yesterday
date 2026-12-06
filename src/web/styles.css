@@ -28,8 +28,20 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
+    /* Dark mode is "Ink navy" (chosen 2026-12-05 to sit with the Before-sunrise icon): the neutral
+       scale is remapped to navy-tinted greys, so every dark: class follows without per-page changes. */
+    --color-neutral-50: #eef1f6;
+    --color-neutral-100: #e9edf4;
+    --color-neutral-200: #d3d9e4;
+    --color-neutral-300: #b0b8c8;
+    --color-neutral-400: #8a93a6;
+    --color-neutral-600: #5d667a;
+    --color-neutral-700: #344055;
+    --color-neutral-800: #252d3c;
+    --color-neutral-900: #1c2230;
+    --color-neutral-950: #151a24;
     /* Secondary text needs a lighter grey on the dark ground to stay readable (about 5:1). */
-    --color-neutral-500: #8d9386;
+    --color-neutral-500: #8f98ab;
     --topic-ai: #a99bd6;
     --topic-dev-tools: #7fb8b9;
     --topic-security: #d98a7e;

@@ -58,4 +58,12 @@ describe('brand assets', () => {
     // top of the golden sky is #fcf4de; allow a little for rendering
     expect(Math.abs(r - 0xfc) + Math.abs(g - 0xf4) + Math.abs(b - 0xde)).toBeLessThan(24);
   });
+
+  it('dark mode is Ink navy', () => {
+    const css = readFileSync(new URL('../src/web/styles.css', import.meta.url), 'utf8');
+    const dark = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'));
+    expect(dark).toMatch(/--color-neutral-950: #151a24;/);
+    expect(dark).toMatch(/--color-neutral-100: #e9edf4;/);
+  });
 });
+
