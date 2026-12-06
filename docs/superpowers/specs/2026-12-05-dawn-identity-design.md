@@ -1,6 +1,6 @@
 # Dawn: Since Yesterday's logo
 
-Status: draft for Alisa's approval (2026-12-05)
+Status: implemented (2026-12-05)
 
 ## Why
 
