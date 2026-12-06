@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
 const pub = (f: string) => new URL(`../src/web/public/${f}`, import.meta.url);
@@ -7,6 +8,19 @@ const pub = (f: string) => new URL(`../src/web/public/${f}`, import.meta.url);
 function pngSize(file: URL): { width: number; height: number } {
   const b = readFileSync(file);
   return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+}
+
+/** Alpha of the top-left pixel of an 8-bit RGBA PNG. The first pixel of the first row is stored raw under every PNG filter. */
+function cornerAlpha(file: URL): number {
+  const b = readFileSync(file);
+  if (b[25] !== 6) return 255; // not RGBA: no alpha channel, so opaque
+  const idat: Buffer[] = [];
+  for (let i = 8; i < b.length; ) {
+    const len = b.readUInt32BE(i), type = b.toString('ascii', i + 4, i + 8);
+    if (type === 'IDAT') idat.push(b.subarray(i + 8, i + 8 + len));
+    i += 12 + len;
+  }
+  return inflateSync(Buffer.concat(idat))[1 + 3];
 }
 
 describe('brand assets', () => {
@@ -30,4 +44,9 @@ describe('brand assets', () => {
   });
 
   it('og image is 1200x630', () => expect(pngSize(pub('og.png'))).toEqual({ width: 1200, height: 630 }));
+
+  it('iOS icon is opaque to the corners (iOS rounds it and fills transparency with black)', () => {
+    expect(cornerAlpha(pub('apple-touch-icon.png'))).toBe(255);
+  });
 });
+
