@@ -9,8 +9,10 @@ Daily Diff became Since Yesterday: "a lightweight newsletter for those in the te
 ## What Alisa chose
 
 - The **Dawn sky** shapes, original version: sun half-risen behind a horizon, two short page lines below, in a rounded tile.
-- The **"Before sunrise"** colors: indigo-to-pink sky (`#3c4064` → `#d99a8f`), gold-to-coral sun (`#f7c96e` → `#ee8a5c`), dark ground (`#2f3140`), paper horizon (`#f3f1ea`), muted lines (`#8f93a8`).
-- Mockup: round 4 of the brainstorm (`round4-final.html` in the session scratchpad), option 7.
+- **Light mode: "Golden hour"** (chosen 2026-12-05, after the first version shipped): yellow sky (`#fcf4de` → `#f4d28a`), orange sun (`#eaa24f` → `#d0664a`), paper ground (`#f3f1ea`), ink horizon (`#2b2e28`), sage lines (`#9aa391`), edge `#c9cbbd`.
+- **Dark mode: "Before sunrise"**: indigo-to-pink sky (`#3c4064` → `#d99a8f`), gold-to-coral sun (`#f7c96e` → `#ee8a5c`), dark ground (`#2f3140`), paper horizon (`#f3f1ea`), muted lines (`#8f93a8`).
+- One `favicon.svg` switches between them with `prefers-color-scheme`, which is also how the app picks its own dark mode. The iPhone icon and the link preview are single images, so they use Golden hour.
+- Mockups: round 4 of the brainstorm (option 7) and round 6 (light and dark side by side).
 
 ## Goals
 

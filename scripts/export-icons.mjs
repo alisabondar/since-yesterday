@@ -16,13 +16,14 @@ const pub = (f) => fileURLToPath(new URL(`../src/web/public/${f}`, import.meta.u
 const svg = readFileSync(pub('favicon.svg'), 'utf8');
 // iOS rounds home-screen icons itself and fills transparent pixels with black, so its icon is the
 // tile without the rounded clip and the edge stroke, opaque edge to edge.
-const fullBleed = svg.replace(' clip-path="url(#sy-tile)"', '').replace(/\s*<rect x="\.75"[^>]*\/>/, '');
+// The PNGs are rendered in light mode, so they show the golden tile.
+const fullBleed = svg.replaceAll(' clip-path="url(#sy-tile)"', '').replace(/\s*<rect class="rim"[^>]*\/>/g, '');
 if (fullBleed === svg) throw new Error('favicon.svg changed shape: update the full-bleed rewrite in export-icons.mjs');
 const TARGETS = [[180, 'apple-touch-icon.png', fullBleed, false], [512, 'icon-512.png', svg, true]];
 
 const browser = await chromium.launch();
 for (const [size, name, source, transparent] of TARGETS) {
-  const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1, colorScheme: 'light' });
   const src = `data:image/svg+xml;base64,${Buffer.from(source).toString('base64')}`;
   await page.setContent(`<html><body style="margin:0;background:transparent"><img src="${src}" width="${size}" height="${size}" style="display:block"></body></html>`);
   await page.waitForFunction(() => document.images[0]?.complete);
