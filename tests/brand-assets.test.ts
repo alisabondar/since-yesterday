@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 const pub = (f: string) => new URL(`../src/web/public/${f}`, import.meta.url);
 
+/** Width and height from a PNG's IHDR chunk (big-endian at bytes 16 and 20). */
+function pngSize(file: URL): { width: number; height: number } {
+  const b = readFileSync(file);
+  return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+}
+
 describe('brand assets', () => {
   it('favicon is the Dawn tile in Before-sunrise colors', () => {
     const svg = readFileSync(pub('favicon.svg'), 'utf8');
@@ -10,5 +16,16 @@ describe('brand assets', () => {
     expect(svg).not.toContain('#e07a6e'); // old diff-bar red
     expect(svg).not.toContain('#7fc98f'); // old diff-bar green
     expect(svg).toMatch(/viewBox="0 0 64 64"/);
+  });
+
+  it('apple-touch-icon is 180x180 and 512 icon is 512x512', () => {
+    expect(pngSize(pub('apple-touch-icon.png'))).toEqual({ width: 180, height: 180 });
+    expect(pngSize(pub('icon-512.png'))).toEqual({ width: 512, height: 512 });
+  });
+
+  it('index.html links every icon relatively', () => {
+    const html = readFileSync(new URL('../src/web/index.html', import.meta.url), 'utf8');
+    expect(html).toContain('<link rel="apple-touch-icon" href="./apple-touch-icon.png" />');
+    for (const [, href] of html.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)) expect(href.startsWith('./')).toBe(true);
   });
 });
