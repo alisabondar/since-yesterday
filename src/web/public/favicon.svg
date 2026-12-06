@@ -1,8 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1c1d1a"/>
-  <rect x="8" y="12" width="48" height="18" rx="5" fill="#e07a6e"/>
-  <rect x="17" y="18.5" width="14" height="5" rx="2.5" fill="#1c1d1a"/>
-  <rect x="8" y="34" width="48" height="18" rx="5" fill="#7fc98f"/>
-  <rect x="17" y="40.5" width="14" height="5" rx="2.5" fill="#1c1d1a"/>
-  <rect x="21.5" y="36" width="5" height="14" rx="2.5" fill="#1c1d1a"/>
+  <defs>
+    <linearGradient id="sy-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c4064"/><stop offset="1" stop-color="#d99a8f"/></linearGradient>
+    <linearGradient id="sy-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c96e"/><stop offset="1" stop-color="#ee8a5c"/></linearGradient>
+    <clipPath id="sy-up"><rect width="64" height="40"/></clipPath>
+    <clipPath id="sy-tile"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#sy-tile)">
+    <rect width="64" height="64" fill="url(#sy-sky)"/>
+    <circle cx="32" cy="40" r="14" fill="url(#sy-sun)" clip-path="url(#sy-up)"/>
+    <rect y="40" width="64" height="24" fill="#2f3140"/>
+  </g>
+  <path d="M10 40h44" stroke="#f3f1ea" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M20 48h24M24 54h16" stroke="#8f93a8" stroke-width="3" stroke-linecap="round"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="13.5" fill="none" stroke="#2f3140" stroke-width="1.5"/>
 </svg>
