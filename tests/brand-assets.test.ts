@@ -28,4 +28,6 @@ describe('brand assets', () => {
     expect(html).toContain('<link rel="apple-touch-icon" href="./apple-touch-icon.png" />');
     for (const [, href] of html.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)) expect(href.startsWith('./')).toBe(true);
   });
+
+  it('og image is 1200x630', () => expect(pngSize(pub('og.png'))).toEqual({ width: 1200, height: 630 }));
 });
