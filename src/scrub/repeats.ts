@@ -6,7 +6,7 @@ import { canonicalUrl } from '../sources/normalize.js';
 import type { RecentStory } from './store.js';
 
 /** How far back the repeat check looks, in days. */
-export const REPEAT_LOOKBACK_DAYS = 3;
+export const REPEAT_LOOKBACK_DAYS = 7;
 
 const canon = (u: string) => { try { return canonicalUrl(u); } catch { return u; } };
 

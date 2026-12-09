@@ -82,7 +82,7 @@
 
 - **Problem:** each scrub starts from an empty database, so stories still in feeds (48-hour grace) or re-covered by other outlets came back as new. Dec 3's top stories repeated Ergo (Dec 1), Gemini 4 Live (Dec 2) and the ML-KEM story (Dec 2). A repeat with the same canonical link also had the same key, so publishing it moved the earlier day's row (the Nov 24 problem).
 - **Scrub:** `markRepeats` (`src/scrub/repeats.ts`) runs before each day is published.
-  - It reads the last 3 days of published stories (`ScrubStore.recentStories`) and matches shared canonical links first.
+  - It reads the last 7 days of published stories (`ScrubStore.recentStories`; 3 until 2026-12-09, when a late InfoQ write-up of Ergo came 4 days after the last Ergo story and got through) and matches shared canonical links first.
   - One fast-tier call (task `repeats`) links same-event coverage to the earlier story and says whether it's a material update.
   - A model failure is logged and the day publishes with the link matches only.
   - A story whose key was already published gets a new key, sha256 of `key:date`, and learn items follow it.

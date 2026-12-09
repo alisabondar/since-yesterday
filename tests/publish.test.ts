@@ -9,6 +9,7 @@ import type { Pack } from '../src/packs/index.js';
 import { __resetLockForTests } from '../src/pipeline/run.js';
 import type { PublishedScrub } from '../src/scrub/publish-shape.js';
 import { runScrub } from '../src/scrub/publish.js';
+import { REPEAT_LOOKBACK_DAYS } from '../src/scrub/repeats.js';
 import type { CatalogSource, LastPublished, ScrubStore } from '../src/scrub/store.js';
 import { handlers } from './fixtures/llm/handlers.js';
 import { fakeFetch, fixture } from './helpers.js';
@@ -134,16 +135,33 @@ test('the next day, stories already published are marked as repeats under new ke
   expect(store.scrubs.get('2026-10-28')!.stories).toEqual(day1);
 });
 
+const dateAt = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+test('a story published 4 days earlier is still marked a repeat (late coverage of the same release)', async () => {
+  const store = new MemoryStore();
+  await runScrub(opts(store));
+  const day1 = store.scrubs.get('2026-10-28')!.stories;
+  expect(day1.length).toBeGreaterThan(0);
+  // Pretend the days in between were published (empty).
+  store.last = { date: dateAt(T0 + 3 * DAY), windowEnd: T0 };
+  __resetLockForTests();
+  await runScrub(opts(store, { now: () => new Date(T0 + 4 * DAY) }));
+  const later = store.scrubs.get(dateAt(T0 + 4 * DAY))!.stories;
+  expect(later.length).toBeGreaterThan(0);
+  for (const x of later) expect(x.repeat).toMatchObject({ date: '2026-10-28' });
+});
+
 test('a story whose key was published before the repeat lookback gets a new key; the earlier day keeps its row', async () => {
   const store = new MemoryStore();
   await runScrub(opts(store));
   const day1 = store.scrubs.get('2026-10-28')!.stories;
   expect(day1.length).toBeGreaterThan(0);
-  // Pretend the days in between were published (empty), so 10-28 is outside the 3-day lookback.
-  store.last = { date: '2026-11-02', windowEnd: T0 };
+  // Pretend the days in between were published (empty), so 10-28 is outside the lookback.
+  const gap = REPEAT_LOOKBACK_DAYS + 3;
+  store.last = { date: dateAt(T0 + (gap - 1) * DAY), windowEnd: T0 };
   __resetLockForTests();
-  await runScrub(opts(store, { now: () => new Date(T0 + 6 * DAY) }));
-  const later = store.scrubs.get('2026-11-03')!.stories;
+  await runScrub(opts(store, { now: () => new Date(T0 + gap * DAY) }));
+  const later = store.scrubs.get(dateAt(T0 + gap * DAY))!.stories;
   expect(later.length).toBeGreaterThan(0);
   for (const x of later) expect(day1.map((d) => d.key)).not.toContain(x.key);
   expect(store.scrubs.get('2026-10-28')!.stories).toEqual(day1);
