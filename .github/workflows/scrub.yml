@@ -33,10 +33,11 @@ jobs:
   scrub:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Secrets are set on the one step that needs them, not the whole job, so dependency install
+    # scripts run by `npm ci` can't read them.
     env:
       TZ: America/New_York
       SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
       LLM_MODEL: ${{ vars.LLM_MODEL }}
       LLM_FAST_MODEL: ${{ vars.LLM_FAST_MODEL }}
@@ -44,12 +45,6 @@ jobs:
       AWS_REGION: ${{ vars.AWS_REGION }}
       SCRUB_PROFILE: ${{ vars.SCRUB_PROFILE }}
       SCRUB_INCLUDE_REDDIT: ${{ vars.SCRUB_INCLUDE_REDDIT }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      AWS_BEARER_TOKEN_BEDROCK: ${{ secrets.AWS_BEARER_TOKEN_BEDROCK }}
-      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -60,6 +55,14 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Scrub and publish
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          AWS_BEARER_TOKEN_BEDROCK: ${{ secrets.AWS_BEARER_TOKEN_BEDROCK }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: npx tsx src/cli.ts scrub ${{ (github.event_name == 'schedule' || inputs.scheduled) && '--scheduled' || '' }}
       - name: Keepalive
         if: success()
