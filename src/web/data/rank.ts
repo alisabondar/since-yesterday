@@ -31,10 +31,31 @@ export function rankAll(stories: PublishedStory[], s: ViewSettings): RankedStory
     .sort(byRank);
 }
 
-const byRank = (a: RankedStory, b: RankedStory) => b.rank - a.rank || b.score - a.score || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+const byRank = (a: RankedStory, b: RankedStory) => b.rank - a.rank || b.score - a.score || b.sourceKeys.length - a.sourceKeys.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
+const TOP = 3;
+
+/** Security stories are limited on the front page unless they scored 10. */
+const isLimited = (x: RankedStory) => x.topic === 'security' && x.score !== 10;
 
 /**
- * The front page for one viewer: the top 3 are the highest-ranked highlights across all sections, and the rest follow.
+ * The first 3 of `ranked` with at most one security story, not counting ones scored 10. Security fills any places left over.
+ * A limited security story never leads while there is another story to put first: readers should feel informed, not doomed.
+ */
+function pickTop(ranked: RankedStory[]): RankedStory[] {
+  const picked: RankedStory[] = [];
+  for (const x of ranked) {
+    if (picked.length === TOP) break;
+    if (!isLimited(x) || !picked.some((p) => p.topic === 'security')) picked.push(x);
+  }
+  const extra = ranked.filter((x) => !picked.includes(x)).slice(0, TOP - picked.length);
+  const top = [...picked, ...extra].sort(byRank);
+  const lead = top.find((x) => !isLimited(x));
+  return lead ? [lead, ...top.filter((x) => x !== lead)] : top;
+}
+
+/**
+ * The front page for one viewer: the top 3 are the highest-ranked stories in highlight categories (see pickTop), and the rest follow.
  * A repeat of a story from a day the viewer read (`readDays`) is hidden, or, when it adds real news, kept out of the top 3.
  */
 export function frontPage(stories: PublishedStory[], s: ViewSettings, readDays: ReadonlySet<string>): { top: RankedStory[]; rest: RankedStory[] } {
@@ -42,8 +63,10 @@ export function frontPage(stories: PublishedStory[], s: ViewSettings, readDays: 
   const seen = (x: PublishedStory) => !!x.repeat && readDays.has(x.repeat.date);
   const view = rankView(stories.filter((x) => !(seen(x) && !x.repeat?.update)), s);
   const highlights = view.highlights.flatMap((g) => g.stories).sort(byRank);
-  const top = highlights.filter((x) => !seen(x)).slice(0, 3);
-  return { top, rest: [...highlights.filter((x) => !top.includes(x)), ...view.more.flatMap((g) => g.stories)] };
+  const all = [...highlights, ...view.more.flatMap((g) => g.stories)];
+  // Past the highlights cap too, so a cap full of security stories still leaves others to pick from.
+  const top = pickTop(all.filter((x) => !seen(x) && x.category && HIGHLIGHT_SECTION_FOR[x.category]).sort(byRank));
+  return { top, rest: all.filter((x) => !top.includes(x)) };
 }
 
 /** One viewer's filtered and ranked view of a day's scrub (Phase 8, step 37). */

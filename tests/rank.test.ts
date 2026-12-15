@@ -152,3 +152,42 @@ test('front page: stories cached before repeats existed (no repeat field) still 
   const { top } = frontPage([old as PublishedStory], settings(), new Set(['2026-12-02']));
   expect(top.map((x) => x.key)).toEqual([old.key]);
 });
+
+test('equal rank and score: the story more sources covered comes first', () => {
+  const one = story({ key: 'a', score: 8, sourceKeys: ['s1'] });
+  const many = story({ key: 'z', score: 8, sourceKeys: ['s1', 's2', 's3'] });
+  expect(rankAll([one, many], settings()).map((x) => x.key)).toEqual(['z', 'a']);
+});
+
+test('front page: at most one security story in the top 3, even when security fills the highlights cap', () => {
+  const sec = Array.from({ length: 5 }, () => story({ category: 'headline', topic: 'security', score: 9 }));
+  const a = story({ topic: 'ai', score: 7 });
+  const b = story({ topic: 'ai', score: 6 });
+  const { top, rest } = frontPage([...sec, a, b], settings({ highlightsCap: 4 }), new Set());
+  expect(top.map((x) => x.key)).toEqual([a.key, sec[0]!.key, b.key]);
+  expect(rest.map((x) => x.key).sort()).toEqual(sec.slice(1).map((x) => x.key).sort());
+});
+
+test('front page: security stories scored 10 are not limited', () => {
+  const s1 = story({ topic: 'security', score: 10 });
+  const s2 = story({ topic: 'security', score: 10 });
+  const s3 = story({ topic: 'security', score: 9 });
+  const a = story({ topic: 'ai', score: 7 });
+  expect(frontPage([s1, s2, s3, a], settings(), new Set()).top.map((x) => x.key)).toEqual([s1.key, s2.key, a.key]);
+});
+
+test('front page: with too few other stories, security fills the top 3', () => {
+  const sec = Array.from({ length: 4 }, () => story({ topic: 'security', score: 8 }));
+  expect(frontPage(sec, settings(), new Set()).top.map((x) => x.key)).toEqual(sec.slice(0, 3).map((x) => x.key));
+});
+
+test('front page: a security story leads only when it scored 10 or nothing else can', () => {
+  const sec = story({ topic: 'security', score: 9 });
+  const ten = story({ topic: 'security', score: 10 });
+  const a = story({ topic: 'ai', score: 8 });
+  const b = story({ topic: 'ai', score: 7 });
+  const top = (xs: PublishedStory[]) => frontPage(xs, settings(), new Set()).top.map((x) => x.key);
+  expect(top([sec, a, b])).toEqual([a.key, sec.key, b.key]);
+  expect(top([ten, a, b])).toEqual([ten.key, a.key, b.key]);
+  expect(top([sec])).toEqual([sec.key]);
+});

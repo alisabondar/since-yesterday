@@ -29,6 +29,7 @@ const isVideo = (i: Item) => i.source.type === 'video' || ['youtube.com', 'youtu
  *   anything else becomes video or podcast by the items.
  * - A mix of media and other items is a news story with a clip attached: not video or podcast.
  * - Product Hunt lists product launches, so its stories are tools.
+ * - A "long-read" that two or more news sources covered is news, so it can reach the top 3 (2026-12-15: OpenAI's Skydive).
  * With no media items the model's call stands: a "podcast" post with no audio file looks like any article.
  */
 export function guardCategory(story: StoryWithItems, category: Category): Category {
@@ -38,8 +39,9 @@ export function guardCategory(story: StoryWithItems, category: Category): Catego
   const isMedia = category === 'video' || category === 'podcast';
   if (main.length > 0 && media.length === main.length) return isMedia ? category : main.every(isVideo) ? 'video' : 'podcast';
   if (story.items.length > 0 && story.items.every((i) => host(i.url) === 'producthunt.com')) return 'tool';
-  if (isMedia && media.length > 0) return CATEGORY_FOR_SOURCE[main.find((i) => !media.includes(i))!.source.type];
-  return category;
+  const kept = isMedia && media.length > 0 ? CATEGORY_FOR_SOURCE[main.find((i) => !media.includes(i))!.source.type] : category;
+  const outlets = new Set(main.filter((i) => i.source.type === 'news').map((i) => i.source.id));
+  return kept === 'long-read' && outlets.size >= 2 ? 'headline' : kept;
 }
 
 /** S4: scores relevance 0–10 and assigns a category and topic (fast tier, batches of 50). */

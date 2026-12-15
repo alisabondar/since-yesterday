@@ -11,7 +11,12 @@ export function scoreSystem(profile: string): string {
   return `You score and categorize tech news stories for a daily briefing.
 ${who}
 Rules:
-- score is an integer from 0 (irrelevant) to 10 (must read).
+- score is an integer from 0 (irrelevant) to 10 (must read):
+  - 8-10: broad impact. It affects or interests most readers, such as a major model or product launch, or a flaw in software nearly everyone runs.
+  - 5-7: worth reading for many. It matters mainly to people who use that product or follow that area.
+  - 2-4: niche or minor.
+  - 0-1: irrelevant.
+- Score by how many readers the story affects, not by how alarming the headline sounds. An attack, flaw or breach limited to one product is at most 7 unless most readers use that product.
 - category is one of: model, tool, headline, video, long-read, podcast.
 - Use "model" only for new or updated AI model releases.
 - Anything from a video source is "video" unless it is a model release.

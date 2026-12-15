@@ -127,3 +127,34 @@ test('categories follow the items: media stories stay media, news with a clip at
   expect([senate, lattice, medium, clip, episode, launch, release, episode2, newsletter, short].map((s) => rows.get(s.id)!.category))
     .toEqual(['headline', 'long-read', 'podcast', 'video', 'podcast', 'tool', 'model', 'podcast', 'podcast', 'video']);
 });
+
+test('a long-read covered by two or more news sources is a headline; an essay with one news item stays a long-read', async () => {
+  const db = testDb();
+  const d = seedDigest(db, { stage: 3 });
+  const story = (title: string, types: ('news' | 'blog' | 'video')[], sameSource = false) => {
+    const s = db.insert(stories).values({ digestId: d.id, title }).returning().get();
+    const shared = sameSource ? seedSource(db, { type: 'news' }) : null;
+    for (const type of types) {
+      const item = seedItem(db, (shared ?? seedSource(db, { type })).id);
+      db.insert(storyItems).values({ storyId: s.id, itemId: item.id }).run();
+    }
+    return s;
+  };
+  // 2026-12-15: OpenAI's Skydive launch came out as a long-read, which can't reach the top 3.
+  const skydive = story('OpenAI releases Skydive', ['blog', 'news', 'news', 'video']);
+  const mixed = story('Launch the model called a video', ['blog', 'news', 'news', 'video']);
+  const essay = story('An essay', ['blog', 'news']);
+  const oneOutlet = story('Two features from one outlet', ['news', 'news'], true);
+  const said = new Map([[skydive.id, 'long-read'], [mixed.id, 'video'], [essay.id, 'long-read'], [oneOutlet.id, 'long-read']]);
+  await runS4(ctx(db, new FakeLlm({ score: () => ({ scores: [...said].map(([storyId, category]) => ({ storyId, score: 8, category })) }) })));
+  const rows = byId(db);
+  expect([skydive, mixed, essay, oneOutlet].map((s) => rows.get(s.id)!.category)).toEqual(['headline', 'headline', 'long-read', 'long-read']);
+});
+
+test('the score prompt defines the levels and scores reach, not alarm', () => {
+  for (const profile of ['', 'I build Rust databases']) {
+    const system = scoreSystem(profile);
+    expect(system).toMatch(/8-10: broad impact/);
+    expect(system).toMatch(/not by how alarming/);
+  }
+});

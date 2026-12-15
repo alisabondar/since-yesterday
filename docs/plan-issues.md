@@ -160,3 +160,14 @@
   - With no media items at all, the model's call stands. "Podcast" posts without an audio file can't be told apart from articles.
 - Run over 668 stories from 12-01 to 12-04, it would change 26: 16 Product Hunt stories become tools, 5 mixed stories lose the media label, and 5 blog-hosted episodes become podcasts.
 - **Split stories: no change.** Each day has fewer than 500 items, so S3 groups the whole day in one call. Most "splits" are separate pieces about the same news (a podcast, an analysis, a benchmarks write-up), which the grouping rules keep apart on purpose. A second merge pass would cost a call a day and could over-merge, which already happened on 12-03.
+
+## Top 3: launches eligible, coverage breaks ties, one security story (user-requested, 2026-12-15)
+
+- On 2026-12-15 the default top 3 were all security stories. OpenAI's Skydive launch scored 8 with 9 links but was labelled `long-read`, which can't be a highlight. It was also marked a repeat of GPT-6.3 Astra, because both link to `producthunt.com/products/openai`.
+- **Category.** `guardCategory` turns a `long-read` covered by two or more distinct `news` sources into a `headline`.
+- **Repeats.** A shared Product Hunt `/products/<name>` page, or a key made from one, counts only when the titles match too, so re-listed launches are still caught. Other cases go to the model check. This closes the Product Hunt item left open on 2026-12-04.
+- **Ties (changes the plan's step 37 rule).** Rank, then score, then number of sources, then `key`.
+- **Security limit.** The top 3 hold at most one `security` story, not counting ones scored 10. If there aren't enough other stories above the threshold, security fills the remaining places. The top 3 can now come from past `highlightsCap`.
+- **Security doesn't lead.** A `security` story takes the first place only if it scored 10 or there is no other story for the top 3. The aim is to keep readers informed, not doomed.
+- **Score levels.** The score prompt now defines the levels, reserves 8-10 for broad impact, and asks for reach rather than alarm. Its effect on live scores is unmeasured.
+- **Not done:** the `scrub_top` view (the archive's top story per day) still breaks ties by `key` and has no security limit.

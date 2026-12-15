@@ -91,3 +91,22 @@ test('a link to a source\'s own homepage is not a repeat match (feeds that link 
   expect(out.stories[0]!.repeat).toBeNull();
   expect(llm.calls[0]?.prompt).toContain('Jensen Huang testifies to the Senate');
 });
+
+test('a shared Product Hunt product page is a repeat only when the titles match too', async () => {
+  const page = 'https://www.producthunt.com/products/openai';
+  const earlier: RecentStory[] = [{ key: 'eeeeeeeeeeeeeeee', date: '2026-12-02', title: 'GPT-6.3 Astra', urls: ['https://openai.com/astra', page] }];
+  const launch = story('5555555555555555', 'OpenAI releases Skydive', page);
+  const relisted = story('6666666666666666', 'GPT-6.3 Astra', page);
+  const llm = new FakeLlm({ repeats: none });
+  const out = await markRepeats(scrub([launch, relisted]), earlier, llm);
+  expect(out.stories.map((s) => s.repeat?.key ?? null)).toEqual([null, 'eeeeeeeeeeeeeeee']);
+  expect(llm.calls[0]!.prompt).toContain('OpenAI releases Skydive');
+});
+
+test('a new launch whose key comes from a Product Hunt page is re-keyed but not marked a repeat', async () => {
+  const page = 'https://www.producthunt.com/products/openai';
+  const earlier: RecentStory[] = [{ key: 'eeeeeeeeeeeeeeee', date: '2026-12-02', title: 'GPT-6.3 Astra', urls: [page] }];
+  const out = await markRepeats(scrub([story('eeeeeeeeeeeeeeee', 'Skydive', page)]), earlier, new FakeLlm({ repeats: none }));
+  expect(out.stories[0]!.repeat).toBeNull();
+  expect(out.stories[0]!.key).not.toBe('eeeeeeeeeeeeeeee');
+});

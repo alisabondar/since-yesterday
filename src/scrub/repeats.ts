@@ -10,6 +10,11 @@ export const REPEAT_LOOKBACK_DAYS = 7;
 
 const canon = (u: string) => { try { return canonicalUrl(u); } catch { return u; } };
 
+/** Product Hunt gives a product one page for all its launches, so sharing that page isn't enough to be the same event. */
+const isProductPage = (u: string) => { try { const { hostname, pathname } = new URL(u); return /^(www\.)?producthunt\.com$/.test(hostname) && pathname.startsWith('/products/'); } catch { return false; } };
+/** What two stories must share to match by link: the canonical URL, plus the title for product pages. */
+const matchKey = (url: string, title: string) => (isProductPage(url) ? `${canon(url)} ${title}` : canon(url));
+
 export interface RepeatOptions {
   /** Keys of today's stories already published on another day, at any distance. */
   publishedKeys?: ReadonlySet<string>;
@@ -25,11 +30,13 @@ export interface RepeatOptions {
 export async function markRepeats(scrub: PublishedScrub, recent: RecentStory[], llm: Llm | null, opts: RepeatOptions = {}): Promise<PublishedScrub> {
   const byKey = new Map(recent.map((r) => [r.key, r]));
   const homepages = new Set([...(opts.homepages ?? [])].map(canon));
-  const byUrl = new Map(recent.flatMap((r) => r.urls.map(canon).filter((u) => !homepages.has(u)).map((u) => [u, r] as const)));
+  const byUrl = new Map(recent.flatMap((r) => r.urls.filter((u) => !homepages.has(canon(u))).map((u) => [matchKey(u, r.title), r] as const)));
 
   const repeats = new Map<string, StoryRepeat>();
   for (const s of scrub.stories) {
-    const hit = byKey.get(s.key) ?? s.links.map((l) => byUrl.get(canon(l.url))).find((r) => r !== undefined);
+    // A story's key comes from its first link, so a product page's key is no better a match than the page itself.
+    const sameKey = s.links[0] && isProductPage(s.links[0].url) ? undefined : byKey.get(s.key);
+    const hit = sameKey ?? s.links.map((l) => byUrl.get(matchKey(l.url, s.title))).find((r) => r !== undefined);
     if (hit) repeats.set(s.key, { key: hit.key, date: hit.date, update: false });
   }
 
