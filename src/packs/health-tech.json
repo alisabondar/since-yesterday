@@ -1,0 +1,30 @@
+{
+  "id": "health-tech",
+  "name": "Health Tech",
+  "emoji": "🩺",
+  "defaultEnabled": false,
+  "topics": [],
+  "sources": [
+    {
+      "title": "STAT Health Tech",
+      "url": "https://www.statnews.com/category/health-tech/",
+      "feedUrl": "https://www.statnews.com/category/health-tech/feed/",
+      "kind": "rss",
+      "type": "news"
+    },
+    {
+      "title": "Health Tech Nerds",
+      "url": "https://www.healthtechnerds.com",
+      "feedUrl": "https://www.healthtechnerds.com/feed",
+      "kind": "rss",
+      "type": "blog"
+    },
+    {
+      "title": "Second Opinion",
+      "url": "https://secondopinion.media",
+      "feedUrl": "https://secondopinion.media/feed",
+      "kind": "rss",
+      "type": "blog"
+    }
+  ]
+}

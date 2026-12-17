@@ -7,9 +7,12 @@ const check = <T>(r: { data: T; error: { message: string } | null }, what: strin
   return r.data;
 };
 
+/** Supabase's row cap per request. */
+const PAGE = 1000;
+
 /** The real ScrubStore. Uses the service-role (secret) key, so it only ever runs in the scrub job or a CLI. */
-export function createSupabaseScrubStore(url: string, serviceKey: string): ScrubStore {
-  const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+export function createSupabaseScrubStore(url: string, serviceKey: string, fetchFn?: typeof fetch): ScrubStore {
+  const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, ...(fetchFn ? { global: { fetch: fetchFn } } : {}) });
   return {
     async lastPublished(beforeDate: string): Promise<LastPublished | null> {
       const row = check(await db.from('scrubs').select('date, window_end').lt('date', beforeDate).order('date', { ascending: false }).limit(1).maybeSingle(), 'read last scrub');
@@ -33,7 +36,14 @@ export function createSupabaseScrubStore(url: string, serviceKey: string): Scrub
       }
     },
     async recentStories(fromDate: string, beforeDate: string): Promise<RecentStory[]> {
-      const rows = check(await db.from('scrub_stories').select('key, date, title, links').gte('date', fromDate).lt('date', beforeDate), 'read recent stories') as { key: string; date: string; title: string; links: { url: string }[] }[];
+      // Supabase returns at most 1,000 rows per request without an error, and a week is more than that (2026-12-17: Skydive repeated).
+      const rows: { key: string; date: string; title: string; links: { url: string }[] }[] = [];
+      for (;;) {
+        const page = check(await db.from('scrub_stories').select('key, date, title, links').gte('date', fromDate).lt('date', beforeDate)
+          .order('key').range(rows.length, rows.length + PAGE - 1), 'read recent stories') as typeof rows;
+        rows.push(...page);
+        if (page.length < PAGE) break;
+      }
       return rows.map((r) => ({ key: r.key, date: r.date, title: r.title, urls: r.links.map((l) => l.url) }));
     },
     async publishedKeys(keys: string[], date: string): Promise<Set<string>> {

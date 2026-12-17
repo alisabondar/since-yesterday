@@ -29,3 +29,11 @@ test('every shipped pack lists valid topics; the research and infra packs start 
     expect(p!.topics).toEqual([id]);
   }
 });
+
+test('the health-tech pack starts off and has no topic to pre-tick it', () => {
+  const p = loadPacks().find((x) => x.id === 'health-tech');
+  expect(p).toBeDefined();
+  expect(p!.defaultEnabled).toBe(false);
+  expect(p!.topics).toEqual([]);
+  expect(p!.sources.map((s) => s.title)).toEqual(['STAT Health Tech', 'Health Tech Nerds', 'Second Opinion']);
+});

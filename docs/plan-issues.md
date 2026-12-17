@@ -171,3 +171,17 @@
 - **Security doesn't lead.** A `security` story takes the first place only if it scored 10 or there is no other story for the top 3. The aim is to keep readers informed, not doomed.
 - **Score levels.** The score prompt now defines the levels, reserves 8-10 for broad impact, and asks for reach rather than alarm. Its effect on live scores is unmeasured.
 - **Not done:** the `scrub_top` view (the archive's top story per day) still breaks ties by `key` and has no security limit.
+
+## Repeat check read only 1,000 recent stories (bug fix, 2026-12-17)
+
+- OpenAI's Skydive was the top story on 12-15, 12-16 and 12-17. All three share `openai.com/index/meet-skydive`, but neither later day was marked a repeat.
+- Supabase returns at most 1,000 rows per request with no error. Since the look-back went from 3 to 7 days (12-09), a week is about 1,550 stories, so `recentStories` saw roughly two-thirds of them, in no set order.
+- `recentStories` now reads in pages of 1,000, ordered by `key`. `createSupabaseScrubStore` takes an optional `fetchFn` so the test can serve more than 1,000 rows without the network.
+- Replayed with all rows, the 12-16 and 12-17 Skydive stories match 12-15 by link. Those two saved issues are not re-run.
+
+## Health Tech pack (user-requested, 2026-12-17)
+
+- Not in the plan's pack list. Added `health-tech`, off by default, with no topic (there is no health topic, so onboarding never pre-ticks it).
+- Sources: STAT Health Tech (`news`), Health Tech Nerds (`blog`), Second Opinion (`blog`). All three pass `scripts/verify-packs.ts` on 12-17.
+- Considered and left out: MobiHealthNews and Healthcare IT News (403 to automated requests), Fierce Healthcare (non-standard dates, broad), MedCity News (mostly opinion and sponsored).
+- Many STAT items are STAT+, so only the excerpt is available. Health stories fall under `industry` or `other`; readers can boost them only by keyword (+1).
